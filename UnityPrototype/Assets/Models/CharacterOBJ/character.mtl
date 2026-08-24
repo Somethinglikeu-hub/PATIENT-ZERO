@@ -1,0 +1,3 @@
+newmtl character_mat
+Kd 1.0 1.0 1.0
+map_Kd character_tex.png
