@@ -4,7 +4,7 @@ using UnityEngine;
 namespace PatientZero
 {
     // Mutant: kapidan dogar, once kapi ic noktasina, sonra oyuncuya yurur. 3 vurusta olur.
-    public class MutantAI : MonoBehaviour
+    public class MutantAI : MonoBehaviour, IHittable
     {
         public int hp = 3;
         public float speed = 2.3f;
@@ -86,6 +86,7 @@ namespace PatientZero
 
         public void Hit()
         {
+            if (hp <= 0) return;
             hp--;
             StartCoroutine(HurtFlash());
             if (hp <= 0) Die();

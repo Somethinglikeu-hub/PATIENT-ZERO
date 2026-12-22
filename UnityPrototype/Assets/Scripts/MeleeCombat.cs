@@ -11,6 +11,9 @@ namespace PatientZero
 
         private float _cd;
         private PlayerController _p;
+        private readonly System.Collections.Generic.HashSet<IHittable> _hitThisSwing =
+            new System.Collections.Generic.HashSet<IHittable>();
+        private Collider[] _nearby = new Collider[32];
 
         void Awake() { _p = GetComponent<PlayerController>(); }
 
@@ -33,12 +36,14 @@ namespace PatientZero
 
             Vector3 fwd = _p.transform.forward; fwd.y = 0f; fwd.Normalize();
             Vector3 origin = transform.position + Vector3.up * 1.0f;
-            Collider[] cols = Physics.OverlapSphere(origin, range, ~0, QueryTriggerInteraction.Collide);
-            for (int i = 0; i < cols.Length; i++)
+            _hitThisSwing.Clear();
+            int count;
+            while ((count = Physics.OverlapSphereNonAlloc(origin, range, _nearby, ~0,
+                         QueryTriggerInteraction.Collide)) == _nearby.Length)
+                System.Array.Resize(ref _nearby, _nearby.Length * 2);
+            var cols = _nearby;
+            for (int i = 0; i < count; i++)
             {
-                if (cols[i].attachedRigidbody == _p.GetComponent<Collider>().attachedRigidbody &&
-                    cols[i].transform.root == transform.root) continue;
-
                 var h = cols[i].GetComponentInParent<IHittable>();
                 if (h == null) continue;
                 if (cols[i].transform.root == transform.root) continue;
@@ -51,7 +56,7 @@ namespace PatientZero
                     float ang = Vector3.Angle(fwd, dir.normalized);
                     if (ang > halfAngleDeg) continue;
                 }
-                h.Hit();
+                if (_hitThisSwing.Add(h)) h.Hit();
             }
         }
 
@@ -71,8 +76,8 @@ namespace PatientZero
             m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
             m.EnableKeyword("_ALPHABLEND_ON");
             m.renderQueue = 3000;
-            mr.material = m;
-            quad.AddComponent<FxFlash>();
+            mr.sharedMaterial = m;
+            quad.AddComponent<FxFlash>().Init(m);
             Object.Destroy(quad, 0.14f);
         }
     }
@@ -83,7 +88,8 @@ namespace PatientZero
         private Material _m;
         private float _t;
 
-        void Start() { _m = GetComponent<MeshRenderer>().material; }
+        public void Init(Material material) { _m = material; }
+        void OnDestroy() { if (_m != null) Destroy(_m); }
         void Update()
         {
             _t += Time.deltaTime;
