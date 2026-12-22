@@ -10,6 +10,7 @@ namespace PatientZero
         public float range = 2.9f;
 
         private PlayerController _p;
+        private Collider[] _nearby = new Collider[32];
 
         void Awake()
         {
@@ -24,8 +25,13 @@ namespace PatientZero
 
             float best = range;
             Vector3 origin = transform.position + Vector3.up * 0.9f;
-            Collider[] cols = Physics.OverlapSphere(origin, range, ~0, QueryTriggerInteraction.Collide);
-            for (int i = 0; i < cols.Length; i++)
+            int count;
+            // A full buffer can omit the closest collider. Grow only in dense areas.
+            while ((count = Physics.OverlapSphereNonAlloc(origin, range, _nearby, ~0,
+                         QueryTriggerInteraction.Collide)) == _nearby.Length)
+                System.Array.Resize(ref _nearby, _nearby.Length * 2);
+            var cols = _nearby;
+            for (int i = 0; i < count; i++)
             {
                 var it = cols[i].GetComponentInParent<Interactable>();
                 if (it == null || !it.enabled || !it.Enabled || !it.gameObject.activeInHierarchy) continue;

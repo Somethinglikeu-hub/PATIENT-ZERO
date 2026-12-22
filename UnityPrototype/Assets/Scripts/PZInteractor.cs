@@ -11,7 +11,7 @@ namespace PatientZero
         private float _hitCd;
         private GUIStyle _promptStyle;
 
-        void Start()
+        void InitPrompt()
         {
             _promptStyle = new GUIStyle(GUI.skin.label);
             _promptStyle.fontSize = 17;
@@ -21,20 +21,21 @@ namespace PatientZero
 
         void Update()
         {
-            if (PauseMenu.IsPaused) return;
+            if (GameFlags.InputBlocked) return;
             _hitCd -= Time.deltaTime;
 
             // en yakin harvestable
             _target = null; _portal = null;
-            float best = range;
-            foreach (var h in Object.FindObjectsOfType<PZHarvestable>())
+            Vector3 origin = transform.position;
+            float best = range * range;
+            foreach (var h in PZHarvestable.Active)
             {
-                float d = Vector3.Distance(transform.position, h.transform.position);
+                float d = (h.transform.position - origin).sqrMagnitude;
                 if (d < best) { best = d; _target = h; _portal = null; }
             }
-            foreach (var p in Object.FindObjectsOfType<PZExitPortal>())
+            foreach (var p in PZExitPortal.Active)
             {
-                float d = Vector3.Distance(transform.position, p.transform.position);
+                float d = (p.transform.position - origin).sqrMagnitude;
                 if (d < best) { best = d; _portal = p.gameObject; _target = null; }
             }
 
@@ -59,11 +60,9 @@ namespace PatientZero
             Inventory.foodTotal += h.resourceType == PZHarvestable.ResType.Food ? 1 : 0;
             Inventory.waterTotal += h.resourceType == PZHarvestable.ResType.Water ? 1 : 0;
             Inventory.Save(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, transform.position);
-            if (consumed && h.resourceType != Res_Water(h))
+            if (consumed && h.resourceType != PZHarvestable.ResType.Water)
                 Destroy(h.gameObject);
         }
-
-        PZHarvestable.ResType Res_Water(PZHarvestable h) { return h.resourceType; }
 
         void GoShelter()
         {
@@ -73,6 +72,8 @@ namespace PatientZero
 
         void OnGUI()
         {
+            if (GameFlags.InputBlocked) return;
+            if (_promptStyle == null) InitPrompt();
             string msg = null;
             if (_portal != null) msg = "[E] Return to Shelter";
             else if (_target != null)

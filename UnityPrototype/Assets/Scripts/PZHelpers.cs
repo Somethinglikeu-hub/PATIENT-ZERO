@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PatientZero
@@ -19,6 +20,10 @@ namespace PatientZero
     /// Odun/besin/su toplama hedefi. Sol tik veya E ile hasar ver.
     public class PZHarvestable : MonoBehaviour
     {
+        internal static readonly HashSet<PZHarvestable> Active = new HashSet<PZHarvestable>();
+        void OnEnable() { Active.Add(this); }
+        void OnDisable() { Active.Remove(this); }
+
         public enum ResType { Wood, Food, Water }
         public ResType resourceType;
         public int hitsLeft = 3;
@@ -45,5 +50,9 @@ namespace PatientZero
     /// Siginaga donus portalı
     public class PZExitPortal : MonoBehaviour
     {
+        internal static readonly HashSet<PZExitPortal> Active = new HashSet<PZExitPortal>();
+        void OnEnable() { Active.Add(this); }
+        void OnDisable() { Active.Remove(this); }
+
     }
 }

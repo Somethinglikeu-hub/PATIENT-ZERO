@@ -303,7 +303,7 @@ namespace PatientZero.EditorTools
             exit.AddComponent<PZExitPortal>();
 
             // oyuncu spawn: crash area yaninda
-            SpawnPlayerAt(new Vector3(4f, 1.5f, 5f));
+            SpawnPlayerAt(new Vector3(4f, 1.5f, 5f), camGo);
             if (!Directory.Exists("Assets/Scenes")) Directory.CreateDirectory("Assets/Scenes");
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, "Assets/Scenes/Rural.unity");
             Debug.Log("[PatientZero] Rural scene built & saved");
@@ -343,7 +343,7 @@ namespace PatientZero.EditorTools
             Debug.Log("[PatientZero] Menu scene built & saved");
         }
 
-        static void SpawnPlayerAt(Vector3 pos)
+        static void SpawnPlayerAt(Vector3 pos, GameObject cameraObject)
         {
             var player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             player.name = "Player";
@@ -358,14 +358,8 @@ namespace PatientZero.EditorTools
             player.AddComponent<PZInteractor>();
 
 
-            // kamera takip
-            var camGo = new GameObject("IsoCamera");
-            var cam = camGo.AddComponent<Camera>();
-            cam.orthographic = true;
-            cam.nearClipPlane = -50f;
-            camGo.AddComponent<IsoCamera>();
-            camGo.AddComponent<AudioListener>();
-            var iso = camGo.GetComponent<IsoCamera>();
+            // Reuse the tagged rural camera and its existing audio listener.
+            var iso = cameraObject.AddComponent<IsoCamera>();
             iso.target = player.transform;
             iso.orthoSize = 10.5f;
         }
