@@ -21,7 +21,7 @@ namespace PatientZero
         public static int AliveCount;
 
         void OnEnable() { AliveCount++; }
-        void OnDestroy() { AliveCount--; }
+        void OnDisable() { AliveCount--; }
 
         void Start()
         {

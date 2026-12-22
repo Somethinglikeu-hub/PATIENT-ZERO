@@ -9,13 +9,26 @@ namespace PatientZero
 
         void Update()
         {
+            if (GameFlags.Dead || GameFlags.Sleeping) return;
             if (Input.GetKeyDown(KeyCode.Escape))
             {
+                if (CraftingMenuUI.Open)
+                {
+                    CraftingMenuUI.Open = false;
+                    return;
+                }
                 _show = !_show;
                 IsPaused = _show;
                 Time.timeScale = _show ? 0f : 1f;
                 Cursor.visible = _show;
             }
+        }
+
+        void OnDisable()
+        {
+            if (!IsPaused) return;
+            _show = IsPaused = false;
+            Time.timeScale = 1f;
         }
 
         void OnGUI()
@@ -32,7 +45,7 @@ namespace PatientZero
             if (GUI.Button(new Rect(box.x + 40, box.y + 105, bw - 80, 42), "MAIN MENU"))
             {
                 Time.timeScale = 1f; IsPaused = false;
-                UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+                UnityEngine.SceneManagement.SceneManager.LoadScene("Menu");
             }
         }
     }

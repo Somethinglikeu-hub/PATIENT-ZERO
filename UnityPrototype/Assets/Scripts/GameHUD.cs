@@ -34,19 +34,17 @@ namespace PatientZero
             _vignetteTex.Apply();
         }
 
+        void OnDestroy()
+        {
+            if (_vignetteTex != null) Destroy(_vignetteTex);
+        }
+
         void Update()
         {
             if (_messageTimer > 0f)
             {
                 _messageTimer -= Time.unscaledDeltaTime;
                 if (_messageTimer <= 0f) _message = null;
-            }
-
-            // craft menusu acikken ESC -> menuyu kapat (pause degil)
-            if (CraftingMenuUI.Open && Input.GetKeyDown(KeyCode.Escape))
-            {
-                CraftingMenuUI.Open = false;
-                return;
             }
 
             if (GameFlags.InputBlocked || GameFlags.Dead || player == null) return;
