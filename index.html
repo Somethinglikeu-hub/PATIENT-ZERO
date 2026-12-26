@@ -77,6 +77,11 @@ body.t #touch{display:block}body.t.menu #touch{display:none}
 @media(max-width:620px){#title{justify-content:flex-start;background:linear-gradient(180deg,#efe7cff2,#efe7cfb0 28%,#efe7cf00 55%)}#title .keys{display:none}#goal{left:12px;top:12px;font-size:16px}#day{right:12px;top:12px}#vit{left:10px;bottom:10px}#face{width:84px;height:84px}#bars{width:200px;padding-left:22px;margin-left:-14px}#bag{bottom:auto;top:84px;left:12px;right:12px;max-width:none;justify-content:flex-start;gap:4px}#bag button{width:46px;height:50px}#bag svg{width:22px;height:22px}#bag em{display:none}#bag kbd{display:none}#side{bottom:104px;right:10px;flex-direction:row}#touch button{translate:0 -34px}#say{bottom:auto;top:200px;font-size:18px}#raid{top:146px}#stick{bottom:170px}}
 .panel textarea{width:100%;font:500 18px/1.35 "Barlow Condensed",sans-serif;padding:8px 10px;border:2.5px solid var(--ink);background:#fff;color:var(--ink);resize:vertical;user-select:text;-webkit-user-select:text;touch-action:auto}
 #nb{position:absolute;right:18px;top:92px;pointer-events:auto;background:var(--paper);border:2.5px solid var(--ink);font-size:15px;padding:2px 10px;min-height:32px}@media(max-width:620px){#nb{top:138px;right:12px}}
+#saved{position:absolute;right:124px;top:26px;opacity:0;transition:opacity .4s;color:var(--paper);background:#17140fcc;padding:2px 10px;font-size:15px}#cont small{display:block;font-size:15px;font-weight:500;line-height:1}
+#keys{position:absolute;left:18px;bottom:138px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-size:15px;line-height:1.15;color:var(--paper)}#keys span{background:#17140fb8;padding:2px 9px 2px 3px;display:flex;align-items:center;gap:6px}#keys kbd{font:inherit;font-weight:700;background:var(--paper);color:var(--ink);padding:0 6px;min-width:22px;text-align:center}#keys .hot{background:var(--amber);color:var(--ink);font-weight:700}#keys .hot kbd{background:var(--ink);color:var(--paper)}
+#rage{height:7px;margin-top:3px}#rage b{background:#b0452e}#rage.full b{background:#ffb04a}#rage.full{animation:low .6s steps(2,jump-none) infinite}
+@media(max-height:520px) and (min-width:621px){body.t #touch button{translate:0 150px}body.t #bag{bottom:auto;top:64px;left:150px;right:210px;max-width:none;justify-content:flex-start;gap:4px}body.t #bag button{width:46px;height:50px}body.t #bag svg{width:22px;height:22px}body.t #bag em,body.t #bag kbd{display:none}body.t #side{bottom:12px;right:272px}body.t #nb{top:18px;right:124px}body.t #say{bottom:auto;top:126px;font-size:17px;max-width:46vw}body.t #vit{scale:.86;transform-origin:left bottom}}
+#film{position:fixed;inset:0;display:none;pointer-events:none;color:#f6ecd2}#film::before,#film::after{content:'';position:absolute;left:0;right:0;height:12%;background:#0d0b09}#film::before{top:0}#film::after{bottom:0}#film p{position:absolute;left:5%;right:5%;bottom:14.5%;margin:0;text-align:center;font:700 clamp(30px,4.6vw,50px)/1.05 "Amatic SC","Arial Narrow",sans-serif;text-shadow:0 0 8px #000,0 2px 2px #000}#film small{position:absolute;right:20px;bottom:4%;z-index:1;font-size:14px;opacity:.7}body.film #film{display:block}body.film #hud,body.film #touch{display:none}
 #chain{position:absolute;right:26px;top:38%;display:none;font:700 38px/1 "Amatic SC",sans-serif;color:var(--paper);text-shadow:0 0 5px #000,0 2px 0 #000;transform-origin:right}#chain b{font-size:74px;color:#f2c23c}
 #boss{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(440px,70vw);display:none;text-align:center;font:700 34px/1 "Amatic SC",sans-serif;color:var(--paper);text-shadow:0 0 6px #000,0 2px 0 #000}#boss u{height:14px;border-color:var(--paper)!important;margin-top:3px}#boss b{background:linear-gradient(#e0603a 50%,#a83426 50%)}
 #gun{pointer-events:auto}#gun.bio b,#gun.bio em{color:#b8f07a}
@@ -94,30 +99,36 @@ body.t #touch{display:block}body.t.menu #touch{display:none}
   <div id="ask" class="cap"><kbd>E</kbd><span></span><i></i></div>
   <div id="say" class="cap"></div>
   <div id="ret"></div>
+  <div id="saved">Kaydedildi</div>
   <div id="chain"></div>
+  <div id="keys"></div>
   <div id="boss"><span>Bekçi</span><u><b></b></u></div>
   <button id="nb">Not (B)</button>
   <div id="side"><button id="jr" title="Hatıralar"></button><button id="lamp" title="Fener"></button><span id="gun"></span></div>
   <div id="grab" class="cap"><span>Kurtul! Hızlıca bas</span><u><b></b></u></div>
 </div>
 <div id="touch"><div id="stick"><b></b></div>
-  <button id="bA" style="right:20px;bottom:196px;width:80px;height:80px">Vur</button><button id="bE" style="right:112px;bottom:180px">E</button><button id="bD" style="right:28px;bottom:288px">Kaç</button><button id="bK" style="right:112px;bottom:330px;width:58px;height:58px">Tekme</button><button id="bN" style="right:28px;bottom:368px;width:62px;height:62px;display:none">Nişan</button><button id="bR" style="right:112px;bottom:264px;width:54px;height:54px">↻</button></div>
+  <button id="bA" style="right:20px;bottom:196px;width:80px;height:80px">Vur</button><button id="bE" style="right:112px;bottom:180px">E</button><button id="bD" style="right:28px;bottom:288px">Kaç</button><button id="bK" style="right:112px;bottom:330px;width:58px;height:58px">Tekme</button><button id="bV" style="right:190px;bottom:180px;width:62px;height:62px">Girdap</button><button id="bN" style="right:28px;bottom:368px;width:62px;height:62px;display:none">Nişan</button><button id="bR" style="right:112px;bottom:264px;width:54px;height:54px">↻</button></div>
 <div id="title">
   <h1 lang="en">Patient<br>Zero</h1>
   <p class="cap">Geceyi atlat, insan kal. Helikopter düştü ve kim olduğunu hatırlamıyorsun.</p>
-  <button class="go" id="new">Yükleniyor…</button>
   <button class="go" id="cont" style="display:none">Devam et</button>
+  <button class="go" id="new">Yükleniyor…</button>
+  <button class="go" id="slots" style="display:none">Kayıtlar</button>
+  
   <button class="go" id="arena" style="display:none">Dövüş provası</button>
-  <div class="keys cap">WASD yürü, Shift koş, Space yuvarlan. Sol tık çift vuruş, basılı tut güçlü vuruş (iki vuruştan sonra döner), sağ tık tekme (tabanca bulunca nişan, tekme F). Nişan C ile de açılır, ateş sol tık. E etkileşim, T doldur, G biyo mermi, L fener, J hatıralar, X molotof, B not bırak, Q / R kamera, tekerlek zum, H arayüzü gizle, M ses.</div>
+  <div class="keys cap">WASD yürü, Shift koş, Space yuvarlan. Sol tık çift vuruş, basılı tut güçlü vuruş (iki vuruştan sonra döner), sağ tık tekme (tabanca bulunca nişan, tekme F). Nişan C ile de açılır, ateş sol tık. E etkileşim, T doldur, G biyo mermi, L fener, J hatıralar, X molotof, B not bırak, Q / R kamera, tekerlek zum, V girdap, H arayüzü gizle, M ses.</div>
 </div>
 <div class="panel cap" id="panel"></div>
+<div id="film"><p></p><small>Geçmek için bir tuşa bas</small></div>
 <div id="fade"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="engine.js?v=6"></script>
-<script src="characters.js?v=6"></script>
-<script src="world.js?v=6"></script>
-<script src="city.js?v=6"></script>
-<script src="district.js?v=6"></script>
-<script src="game.js?v=6"></script>
+<script src="engine.js?v=8"></script>
+<script src="characters.js?v=8"></script>
+<script src="world.js?v=8"></script>
+<script src="city.js?v=8"></script>
+<script src="flash.js?v=8"></script>
+<script src="district.js?v=8"></script>
+<script src="game.js?v=8"></script>
 </body>
 </html>

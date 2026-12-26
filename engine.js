@@ -173,10 +173,10 @@ class InkRenderer {
     this.col = new THREE.WebGLRenderTarget(4, 4); this.col.texture.encoding = THREE.sRGBEncoding; this.col.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
     this.mid = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
     const V = v => ({ value: v });
-    this.u = { tC: V(this.col.texture), tD: V(this.col.depthTexture), px: V(new THREE.Vector2()), pa: V(new THREE.Vector2()), nf: V(new THREE.Vector2()), lw: V(1), far: V(60), fogC: V(new THREE.Color()), vig: V(.3), hurt: V(0), sick: V(0), focus: V(0), time: V(0), ink: V(new THREE.Color(.075, .065, .05)) };
+    this.u = { tC: V(this.col.texture), tD: V(this.col.depthTexture), px: V(new THREE.Vector2()), pa: V(new THREE.Vector2()), nf: V(new THREE.Vector2()), lw: V(1), far: V(60), fogC: V(new THREE.Color()), vig: V(.3), hurt: V(0), sick: V(0), focus: V(0), memo: V(0), time: V(0), ink: V(new THREE.Color(.075, .065, .05)) };
     const quad = (u, f) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: u, vertexShader: quadVert, fragmentShader: f, depthTest: false, depthWrite: false })); m.frustumCulled = false; const s = new THREE.Scene(); s.add(m); return s; };
     this.inkS = quad(this.u, `
-      varying vec2 vUv; uniform sampler2D tC,tD; uniform vec2 px,pa,nf; uniform float lw,far,vig,hurt,sick,focus,time; uniform vec3 fogC,ink;
+      varying vec2 vUv; uniform sampler2D tC,tD; uniform vec2 px,pa,nf; uniform float lw,far,vig,hurt,sick,focus,memo,time; uniform vec3 fogC,ink;
       float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
       float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
       float iz(vec2 u){ return nf.x-texture2D(tD,u).x*nf.y; } // 1/z: linear across any flat surface, so only real edges bend it
@@ -193,6 +193,7 @@ class InkRenderer {
         k*=.985+.03*n(p/lw*.09);
         vec2 q=vUv-.5; float v=dot(q,q); k*=1.-vig*smoothstep(.12,.62,v);
         k=mix(k,vec3(.45,.03,.05),hurt*smoothstep(.08,.5,v)); k=mix(k,vec3(.32,.38,.2),sick*smoothstep(.12,.6,v)*.7); k=mix(k,k*vec3(.75,.95,1.15),focus*.7);
+        if(memo>0.){ float y=dot(k,vec3(.3,.59,.11)); vec3 m=mix(vec3(y),k,.42)*vec3(1.12,.99,.78)+vec3(.05,.03,0.); m*=.95+.09*n(p*.55+floor(time*11.)*7.); m=mix(m,vec3(.96,.9,.76),smoothstep(.16,.5,v)*.75); k=mix(k,m,min(memo,1.)); k=mix(k,vec3(1.,.96,.86),clamp(memo-1.,0.,1.)); }
         gl_FragColor=vec4(k,1.);
       }`);
     this.fu = { t: V(this.mid.texture), px: V(new THREE.Vector2()), sharp: V(.25) };

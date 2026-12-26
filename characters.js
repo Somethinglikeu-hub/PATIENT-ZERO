@@ -81,7 +81,7 @@ function makeCharMaterial() {
 class Body extends Builder {
   add(geo, tile, col, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1]) {
     const T = TILES[tile] || TILES.hard, g = geo.index ? geo.toNonIndexed() : geo.clone(), P0 = g.attributes.position.array.slice();
-    _m.compose(new V3(...p), _q.setFromEuler(_e.set(...r)), new V3(...s)); g.applyMatrix4(_m); const o = this.b.c || (this.b.c = { p: [], n: [], u: [], c: [] }), P = g.attributes.position.array, N = g.attributes.normal.array, k = T[1], fn = typeof col === 'function'; if (!fn) _c.set(col).convertSRGBToLinear();
+    _m.compose(new V3(...p), _q.setFromEuler(_e.set(...r)), new V3(...s)); _m.premultiply(this.base); g.applyMatrix4(_m); const o = this.b.c || (this.b.c = { p: [], n: [], u: [], c: [] }), P = g.attributes.position.array, N = g.attributes.normal.array, k = T[1], fn = typeof col === 'function'; if (!fn) _c.set(col).convertSRGBToLinear();
     for (let i = 0; i < P.length; i += 9) {
       const nx = Math.abs(N[i] + N[i + 3] + N[i + 6]), nz = Math.abs(N[i + 2] + N[i + 5] + N[i + 8]), ny = Math.abs(N[i + 1] + N[i + 4] + N[i + 7]);
       for (let j = i; j < i + 9; j += 3) { const x = P[j], y = P[j + 1], z = P[j + 2]; if (fn) _c.set(col(P0[j], P0[j + 1], P0[j + 2])).convertSRGBToLinear(); o.p.push(x, y, z); o.n.push(N[j], N[j + 1], N[j + 2]); o.c.push(_c.r, _c.g, _c.b); const U = ny > nx * 1.4 && ny > nz * 1.4 ? [x, z] : nx > nz ? [z, y] : [x, y]; o.u.push(U[0] * k + T[0] * 64, U[1] * k); }
@@ -100,6 +100,7 @@ function settle(R, dt, rate) { const k = 1 - Math.exp(-rate * dt); for (const j 
 /* ================= HERO, after Image_09 ================= */
 function makeHero(o = {}) {
   const root = new THREE.Group(), R = { root }, { sk = '#ecc9a8', skD = '#c79472', sh = '#8b683c', shD = '#6a4d2b', hair = '#54301f', beard = '#3a241b', pant = '#75593a', pantD = '#574028', boot = '#352a22' } = o, lea = '#54301f', leaD = '#371f16', pack = '#526155', packD = '#3b483f', brass = '#c9a24e';
+  const main = !o.npc && !o.lab, slv = o.lab ? '#ecebe0' : sh, slvD = o.lab ? '#c9ccbe' : shD;
   const r = rng(5), fold = (n, a) => (q, t) => 1 + a * Math.sin(q * 2 + t * n) * Math.sin(t * n * 1.7 + 1) + a * .6 * Math.sin(q * 5 - t * n * 1.3);
   const down = (top, bot, y0, y1) => (x, y) => mixHex(top, bot, (y - y0) / (y1 - y0));
   R.spin = limb(root, 0, .62, 0); R.hips = limb(R.spin, 0, .36, 0); R.torso = limb(R.hips, 0, .06, 0);
@@ -108,8 +109,10 @@ function makeHero(o = {}) {
   b.add(loft([[.05, .17, .128], [.055, .178, .135], [.115, .177, .134], [.12, .168, .126]], { seg: 20, sub: 1 }), 'hard', lea).rbox(.075, .066, .022, .012, 'hard', brass, [0, .085, .137]).box(.04, .034, .03, 'hard', leaD, [0, .085, .137]);
   for (const a of [-.9, .75, 2.2, -2.3]) b.box(.02, .085, .012, 'hard', leaD, [Math.sin(a) * .176, .085, Math.cos(a) * .134], [0, a, 0]);
   // pouch at the hip, canteen and rope at the back
+  if (!o.lab) {
   b.rbox(.105, .15, .07, .022, 'hard', lea, [.205, -.02, .035], [0, 1.35, .04]).rbox(.112, .07, .08, .018, 'hard', '#6a4030', [.21, .035, .037], [0, 1.35, .04]).sph(.011, 'hard', brass, [.248, .005, .045]);
   b.add(loft([[-.09, .035, .028], [-.075, .062, .036], [.03, .062, .036], [.05, .035, .025], [.075, .018, .018]], { seg: 12 }), 'hard', '#6d7d6c', [-.165, -.01, -.1], [.1, -.6, 0]).ring(.05, .014, 'cloth', '#b59a68', [.1, -.03, -.145], [0, .2, 0]).ring(.043, .013, 'cloth', '#a58a58', [.105, -.045, -.158], [0, .2, .3]);
+  }
   R.hips.add(b.mesh());
 
   /* torso: shirt */
@@ -124,13 +127,19 @@ function makeHero(o = {}) {
   b.add(patch([[-.016, .33], [.014, .33], [.016, .02], [-.014, .02]], (x, y) => zAt(x, y) + .001, .007), 'cloth', '#7d5d34'); for (let i = 0; i < 4; i++) b.sph(.009, 'hard', '#efe6cd', [0, .29 - i * .075, zAt(0, .29 - i * .075) + .012]);
   b.add(loft([[.5, .062, .062], [.56, .056, .058, 0, .004], [.63, .058, .062, 0, .012]], { seg: 14 }), 'skin', (x, y, z) => mixHex(sk, skD, z < 0 ? .5 : .15));
   // straps and the crossbody belt
-  for (const s of [-1, 1]) { const pts = [[s * .12, .5, -.12], [s * .128, .53, -.02], [s * .135, .47, .095], [s * .14, .34, .148], [s * .15, .2, .135], [s * .185, .09, .02], [s * .16, .1, -.1]]; b.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new V3(...p))), 26, .02, 5), 'hard', lea).rbox(.052, .04, .014, .008, 'hard', brass, [s * .143, .3, .158], [0, s * .3, 0]); }
-  b.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-.13, .5, .06], [-.08, .43, .142], [.02, .28, .166], [.12, .13, .125], [.185, .02, .05]].map(p => new V3(...p))), 24, .0125, 5), 'hard', '#734633');
-  if (!o.npc) { // backpack
+  if (!o.lab) for (const s of [-1, 1]) { const pts = [[s * .12, .5, -.12], [s * .128, .53, -.02], [s * .135, .47, .095], [s * .14, .34, .148], [s * .15, .2, .135], [s * .185, .09, .02], [s * .16, .1, -.1]]; b.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new V3(...p))), 26, .02, 5), 'hard', lea).rbox(.052, .04, .014, .008, 'hard', brass, [s * .143, .3, .158], [0, s * .3, 0]); }
+  if (!o.lab) b.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-.13, .5, .06], [-.08, .43, .142], [.02, .28, .166], [.12, .13, .125], [.185, .02, .05]].map(p => new V3(...p))), 24, .0125, 5), 'hard', '#734633');
+  if (main) { b.at(0, .055, -.045, 0, .84); // backpack, worn lower and slimmer
   b.add(loft([[.03, .14, .075, 0, 0, 4], [.06, .165, .095, 0, 0, 4], [.24, .172, .105, 0, 0, 4], [.42, .16, .092, 0, 0, 4], [.455, .13, .07, 0, 0, 3]], { seg: 24, mod: fold(8, .012) }), 'cloth', down(packD, pack, .05, .3), [0, 0, -.225]).add(loft([[.36, .172, .104, 0, 0, 4], [.38, .18, .112, 0, 0, 4], [.45, .165, .1, 0, 0, 4], [.485, .11, .07, 0, 0, 3]], { seg: 24 }), 'cloth', '#5d6d60', [0, 0, -.225]);
   b.rbox(.2, .17, .06, .03, 'cloth', packD, [0, .16, -.342]).rbox(.21, .06, .07, .02, 'cloth', pack, [0, .235, -.343]); for (const s of [-1, 1]) b.rbox(.07, .19, .12, .025, 'cloth', packD, [s * .19, .17, -.23]).box(.022, .3, .012, 'hard', lea, [s * .07, .3, -.338], [.06, 0, 0]).rbox(.034, .034, .02, .006, 'hard', brass, [s * .07, .275, -.352]);
   b.add(loft([[-.19, .066, .066], [-.18, .073, .073], [.18, .073, .073], [.19, .066, .066]], { seg: 14, sub: 1, mod: fold(20, .03) }), 'cloth', '#8a5238', [0, .535, -.215], [0, 0, Math.PI / 2]).ring(.05, .012, 'cloth', '#5e3524', [.192, .535, -.215], [0, Math.PI / 2, 0]).ring(.026, .012, 'cloth', '#5e3524', [.192, .535, -.215], [0, Math.PI / 2, 0]);
-  for (const s of [-1, 1]) b.ring(.078, .011, 'hard', leaD, [s * .1, .535, -.215], [0, Math.PI / 2, 0]); }
+  for (const s of [-1, 1]) b.ring(.078, .011, 'hard', leaD, [s * .1, .535, -.215], [0, Math.PI / 2, 0]); b.at(0, 0, 0); }
+  if (main || o.lab) { // long coat: open at the front, collar up
+    const ct = o.lab ? '#e9e8dc' : '#3d4852', cD = o.lab ? '#c3c6b8' : '#232b32', open = (a, t) => { const q = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); return (q < .62 - t * .12 ? .8 : 1) * (1 + .02 * Math.sin(a * 5 + t * 9)); };
+    b.add(loft([[-.02, .182, .142], [.09, .186, .144], [.2, .206, .154, 0, .006], [.32, .23, .162, 0, .006], [.42, .228, .15, 0, -.004], [.485, .176, .124, 0, -.012], [.52, .118, .1, 0, -.016]], { seg: 34, sub: 4, mod: open }), 'cloth', (x, y, z) => mixHex(cD, ct, .45 + y));
+    for (const s of [-1, 1]) b.add(taper([[s * .118, .02, .128], [s * .112, .2, .152], [s * .122, .36, .148], [s * .1, .49, .085]], [.012, .015, .02, .02], 12, 6), 'cloth', cD).add(patch(s > 0 ? [[.062, .535], [.15, .5], [.142, .37], [.092, .34]] : [[-.062, .535], [-.092, .34], [-.142, .37], [-.15, .5]], (x, y) => zAt(x, y) + .03, .013), 'cloth', o.lab ? '#f4f3ea' : '#4d5a64');
+    b.add(loft([[.49, .118, .1, 0, -.02], [.55, .112, .1, 0, -.022], [.6, .124, .112, 0, -.03]], { seg: 26, open: true, mod: a => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < .95 ? .62 : 1 }), 'cloth', o.lab ? '#f4f3ea' : '#4d5a64');
+    if (main) { b.add(loft([[.505, .1, .092, 0, .004], [.53, .125, .118, 0, .012], [.565, .128, .122, 0, .014], [.6, .1, .098, 0, .008]], { seg: 24, sub: 4, mod: (a, t) => 1 + .05 * Math.sin(a * 3 + t * 6) + .07 * Math.sin(t * 15 + a * 2) }), 'cloth', (x, y, z) => mixHex('#54140f', '#a03226', .3 + (y - .5) * 7 + Math.sin(y * 150 + x * 30) * .25)); for (const [y, q, R0] of [[.525, .5, .122], [.56, -.35, .126], [.588, .2, .112]]) { const p = []; for (let i = 0; i <= 12; i++) { const a = i / 12 * TAU; p.push([Math.sin(a) * R0, y + Math.sin(a + q * 4) * .018, Math.cos(a) * R0 * .95 + .012]); } b.add(taper(p, [.012, .019, .014, .02, .012], 34, 6), 'cloth', q > 0 ? '#a83a2a' : '#8a2a20'); } b.add(taper([[.02, .44, -.2], [.0, .1, -.19], [-.02, -.12, -.17]], [.03, .032, .02], 8, 6), 'hard', leaD, undefined, undefined, undefined); } }
   R.torso.add(b.mesh());
 
   /* head */
@@ -147,28 +156,35 @@ function makeHero(o = {}) {
   }
   if (o.npc) { b.add(taper([[-.021, .046, .118], [0, .042, .123], [.021, .046, .118]], [.003, .007, .003], 5, 5), 'skin', '#a8604f'); for (let i = 0; i < 9; i++) { const a = 1.75 + i * .35; b.add(taper([[Math.sin(a) * .1, .2, Math.cos(a) * .11 - .02], [Math.sin(a) * .13, .08, Math.cos(a) * .13 - .02], [Math.sin(a) * .11, -.05 - (i % 2) * .02, Math.cos(a) * .12 - .02]], [.024, .028, .004], 8, 5), 'hair', hair); } } else {
   // beard: a full mass, then clumps
-  b.add(loft([[-.052, .02, .018, 0, .055], [-.035, .06, .05, 0, .038], [0, .087, .083, 0, .022], [.045, .102, .1, 0, .012], [.075, .106, .1, 0, .006], [.1, .106, .07, 0, -.012]], { seg: 20, mod: (a, t) => 1 + .03 * Math.sin(a * 11) }), 'hair', (x, y) => mixHex('#2b1a14', beard, (y + .05) * 9));
-  for (let i = 0; i < 17; i++) { const a = (i / 16 - .5) * 2.7, c = Math.cos(a), s = Math.sin(a), y = .035 + (1 - c) * .05; b.add(taper([[s * .092, y, .018 + c * .088], [s * .088, y - .045, .024 + c * .088], [s * .055, y - .088 - r() * .02, .03 + c * .062]], [.017, .019, .002], 6, 5), 'hair', i % 3 ? beard : '#4a2f22'); }
+  b.add(loft([[-.034, .03, .026, 0, .05], [-.022, .062, .054, 0, .036], [0, .087, .083, 0, .022], [.045, .102, .1, 0, .012], [.075, .106, .1, 0, .006], [.1, .106, .07, 0, -.012]], { seg: 20, mod: (a, t) => 1 + .03 * Math.sin(a * 11) }), 'hair', (x, y) => mixHex('#2b1a14', beard, (y + .05) * 9));
+  for (let i = 0; i < 17; i++) { const a = (i / 16 - .5) * 2.7, c = Math.cos(a), s = Math.sin(a), y = .035 + (1 - c) * .05; b.add(taper([[s * .09, y + .004, .016 + c * .086], [s * .084, y - .026, .022 + c * .086], [s * .058, y - .052 - r() * .014, .026 + c * .066]], [.014, .015, .002], 6, 5), 'hair', i % 3 ? beard : '#4a2f22'); }
   for (const s of [-1, 1]) b.add(taper([[0, .073, .131], [s * .028, .072, .13], [s * .055, .05, .111], [s * .064, .026, .098]], [.01, .0145, .011, .002], 9, 6), 'hair', '#452a1e'); }
   b.add(taper([[-.021, .049, .122], [0, .046, .1265], [.021, .049, .122]], [.002, .005, .002], 5, 5), 'skin', '#a8604f');
   // hair: cap plus clumps combed up and back from a side parting
   b.add(sculpt(.112, .1, .125, [[0, -.6, .8, .7, -.25]], 20, 14), 'hair', hair, [0, .172, -.018]);
-  for (let i = 0; i < 9; i++) { const u = i / 8, x = lerp(-.078, .082, u), h = .02 + .03 * Math.sin(u * 2.7 + .4); b.add(taper([[x, .2, .092 - Math.abs(x) * .3], [x * 1.05 + .014, .226 + h * .8, .088 - Math.abs(x) * .2], [x * 1.02 + .03, .23 + h, .03], [x * .9 + .034, .218 + h * .5, -.075]], [.012, .029, .032, .006], 10, 6), 'hair', i % 2 || o.npc ? hair : '#6b4029'); }
-  for (let i = 0; i < 7; i++) { const a = 1.9 + i * .39; b.add(taper([[Math.sin(a) * .088, .235, Math.cos(a) * .09 - .02], [Math.sin(a) * .116, .17, Math.cos(a) * .125 - .015], [Math.sin(a) * .1, .09 - (i % 2) * .015, Math.cos(a) * .115 - .012]], [.02, .024, .003], 7, 5), 'hair', i % 2 || o.npc ? hair : '#46271a'); }
-  for (const s of [-1, 1]) b.add(taper([[s * .09, .23, .06], [s * .112, .175, .045], [s * .108, .1, .035]], [.016, .018, .006], 7, 5), 'hair', hair);
+  for (let i = 0; i < 9; i++) { const u = i / 8, x = lerp(-.078, .082, u), h = .012 + .022 * Math.sin(u * 2.7 + .4); b.add(taper([[x, .205, .09 - Math.abs(x) * .3], [x * 1.02 + .01, .232 + h, .07 - Math.abs(x) * .2], [x * 1.0 + .022, .232 + h, -.02], [x * .95 + .024, .19 + h * .4, -.115], [x * .8 + .016, .12, -.14]], [.01, .026, .03, .022, .004], 12, 6), 'hair', i % 2 || o.npc ? hair : '#6b4029'); }
+  for (let i = 0; i < 9; i++) { const a = 1.75 + i * .35; b.add(taper([[Math.sin(a) * .088, .235, Math.cos(a) * .09 - .02], [Math.sin(a) * .116, .15, Math.cos(a) * .125 - .015], [Math.sin(a) * .098, .03 - (i % 2) * .02, Math.cos(a) * .112 - .012]], [.022, .027, .005], 8, 5), 'hair', i % 2 || o.npc ? hair : '#46271a'); }
+  for (const s of [-1, 1]) b.add(taper([[s * .09, .23, .06], [s * .112, .175, .045], [s * .108, .1, .035]], [.016, .018, .006], 7, 5), 'hair', o.npc ? hair : '#3a2116');
+  if (!o.npc) for (const [x, q] of [[-.05, .02], [-.028, -.01], [.052, .03]]) b.add(taper([[x, .222, .088], [x * 1.3, .215, .125], [x * 1.5 + q, .165, .125], [x * 1.4 + q * 1.4, .13, .118]], [.01, .0085, .006, .0008], 9, 4), 'hair', '#6b4029');
+  if (main) b.add(taper([[.056, .158, .1], [.05, .128, .108], [.056, .098, .1]], [.0015, .0028, .0015], 6, 4), 'skin', '#9a5a48');
   R.head.add(b.mesh());
 
   /* arms: rolled sleeves, sinewy forearms */
   for (const s of [-1, 1]) {
-    const A = limb(R.torso, s * .213, .43, -.004), F = limb(A, s * .012, -.275, 0);
-    b = new Body(); b.add(loft([[.035, .03, .035, -s * .022], [.018, .056, .062, -s * .014], [-.04, .073, .076], [-.12, .069, .071], [-.21, .063, .066, s * .008], [-.255, .068, .07, s * .01]], { seg: 14, mod: fold(12, .035) }), 'cloth', (x, y) => mixHex(shD, sh, .55 + y * 1.2));
-    b.add(loft([[-.268, .062, .064], [-.265, .076, .078], [-.232, .08, .082], [-.198, .076, .078], [-.196, .06, .062]], { seg: 14, sub: 2, mod: fold(3, .03) }), 'cloth', shD, [s * .01, 0, 0]); A.add(b.mesh());
-    b = new Body(); b.add(loft([[.03, .042, .044], [-.03, .05, .052], [-.09, .049, .047, s * .003, .003], [-.17, .035, .034], [-.225, .029, .026], [-.25, .03, .024]], { seg: 12 }), 'skin', (x, y) => mixHex(sk, skD, -y * 1.4));
-    b.add(loft([[-.335, .022, .034], [-.31, .024, .044], [-.27, .021, .04], [-.24, .024, .028]], { seg: 10 }), 'skin', sk);
-    for (let i = 0; i < 4; i++) { const z = .03 - i * .0195; b.add(taper([[0, -.322, z], [-s * .006, -.362, z + .002], [-s * .034, -.376, z + .002], [-s * .044, -.352, z]], [.0115, .012, .0105, .008], 7, 6), 'skin', i % 2 ? sk : '#e0b896'); }
-    b.add(taper([[-s * .008, -.262, .032], [-s * .024, -.3, .05], [-s * .044, -.335, .036]], [.013, .0135, .009], 6, 6), 'skin', sk);
+    const A = limb(R.torso, s * (o.npc ? .213 : .224), .43, -.004), F = limb(A, s * .012, -.275, 0);
+    b = new Body(); b.add(loft([[.035, .03, .035, -s * .022], [.018, .056, .062, -s * .014], [-.04, .073, .076], [-.12, .069, .071], [-.21, .063, .066, s * .008], [-.255, .068, .07, s * .01]], { seg: 14, mod: fold(12, .035) }), 'cloth', (x, y) => mixHex(slvD, slv, .55 + y * 1.2));
+    b.add(loft([[-.268, .062, .064], [-.265, .076, .078], [-.232, .08, .082], [-.198, .076, .078], [-.196, .06, .062]], { seg: 14, sub: 2, mod: fold(3, .03) }), 'cloth', slvD, [s * .01, 0, 0]); A.add(b.mesh());
+    b = new Body(); const ill = main && s > 0, il = (x, y, z) => { const q = blotch(x, y, z, 1.6); return q > .55 ? '#6d1f2c' : mixHex('#4a3b46', '#1d161d', clamp(.35 + q * .35 - y, 0, 1)); };
+    if (o.lab) b.add(loft([[.03, .06, .062], [-.1, .064, .066], [-.2, .052, .054], [-.225, .05, .05]], { seg: 14, mod: fold(9, .04) }), 'cloth', '#e3e3d6');
+    b.add(loft([[.03, .042, .044], [-.03, .05, .052], [-.09, .049, .047, s * .003, .003], [-.17, .035, .034], [-.225, .029, .026], [-.25, .03, .024]], { seg: 12 }), 'skin', ill ? il : (x, y) => mixHex(sk, skD, -y * 1.4));
+    b.add(loft([[-.335, .022, .034], [-.31, .024, .044], [-.27, .021, .04], [-.24, .024, .028]], { seg: 10 }), 'skin', ill ? il : main && s < 0 ? '#3d2a20' : sk);
+    for (let i = 0; i < 4; i++) { const z = .03 - i * .0195; b.add(taper([[0, -.322, z], [-s * .006, -.362, z + .002], [-s * .034, -.376, z + .002], [-s * .044, -.352, z]], [.0115, .012, .0105, .008], 7, 6), 'skin', ill ? '#2b2029' : main && s < 0 ? '#33221a' : i % 2 ? sk : '#e0b896'); }
+    b.add(taper([[-s * .008, -.262, .032], [-s * .024, -.3, .05], [-s * .044, -.335, .036]], [.013, .0135, .009], 6, 6), 'skin', ill ? '#2b2029' : main && s < 0 ? '#3d2a20' : sk);
     if (s < 0) b.add(loft([[-.205, .034, .032], [-.2, .039, .037], [-.17, .041, .039], [-.165, .036, .034]], { seg: 12, sub: 1 }), 'cloth', '#2f5160').rbox(.028, .024, .012, .006, 'hard', '#1d3440', [0, -.185, .04]);
-    else b.add(loft([[-.2, .035, .032], [-.13, .044, .042]], { seg: 12, sub: 2, mod: fold(8, .03) }), 'cloth', '#d8cdae');
+    else if (main) { // what the bandage no longer hides
+      b.add(loft([[-.105, .051, .05], [-.075, .056, .057], [-.03, .057, .058], [.0, .05, .052]], { seg: 14, sub: 3, dy: (a, t) => Math.sin(a * 3) * .012, mod: fold(14, .05) }), 'cloth', '#cfc3a2').add(taper([[.045, -.09, .02], [.07, -.16, .03], [.06, -.24, .01]], [.012, .012, .003], 6, 5), 'cloth', '#b9ab88'); for (let i = 0; i < 4; i++) b.add(taper([[0, -.374, .03 - i * .0195], [-s * .04, -.4, .032 - i * .02]], [.008, .0008], 3, 4), 'hard', '#17110f');
+      const v = new Builder(); for (let i = 0; i < 7; i++) { const a = i * .95, p = []; for (let q = 0; q < 6; q++) { const y = -.09 - q * .038, R0 = .05 - q * .0042; p.push([Math.sin(a + Math.sin(q * 1.7 + i) * .35) * R0, y, Math.cos(a + Math.sin(q * 1.7 + i) * .35) * R0 * .96 + .002]); } v.add(taper(p, [.0045, .0065, .005, .0025], 12, 4), 'glow', '#ffffff'); } R.vein = v.done(false).children[0]; R.vein.material = new THREE.MeshBasicMaterial({ color: '#7a2a1a' }); F.add(R.vein);
+    } else b.add(loft([[-.2, .035, .032], [-.13, .044, .042]], { seg: 12, sub: 2, mod: fold(8, .03) }), 'cloth', '#d8cdae');
     F.add(b.mesh()); R[s > 0 ? 'aL' : 'aR'] = A; R[s > 0 ? 'fL' : 'fR'] = F;
   }
 
@@ -184,11 +200,12 @@ function makeHero(o = {}) {
     b.ring(.062, .008, 'hard', leaD, [0, -.21, 0]); S.add(b.mesh()); R[s > 0 ? 'lL' : 'lR'] = L; R[s > 0 ? 'sL' : 'sR'] = S;
   }
 
+  R.tails = []; if (main || o.lab) { const ct = o.lab ? '#e9e8dc' : '#3d4852', cD = o.lab ? '#c3c6b8' : '#1d242a'; for (let i = 0; i < 7; i++) { const a = .85 + i * (TAU - 1.7) / 6, g = limb(R.hips, Math.sin(a) * .172, .05, Math.cos(a) * .134); g.rotation.y = a; const q = new Body(), W = .1, H = o.lab ? .5 : .56, v = [], ix = [], N = 7, M = 4; for (let y = 0; y <= N; y++) for (let x = 0; x <= M; x++) { const t = y / N, u = x / M - .5; v.push(u * W * 2 * (1 + t * .55), -H * t + (y === N && !o.lab ? Math.sin(x * 2.1 + i) * .022 : 0), .012 + t * t * .05 + Math.sin(u * 5 + i) * .008); } for (let y = 0; y < N; y++) for (let x = 0; x < M; x++) { const p = y * (M + 1) + x; ix.push(p, p + M + 1, p + 1, p + 1, p + M + 1, p + M + 2); } const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3)); cg.setIndex(ix); cg.computeVertexNormals(); q.add(cg, 'cloth', (x, y) => mixHex(ct, cD, -y * 1.3)); g.add(q.mesh()); R.tails.push({ g, a, k: 1 }); } if (main) for (const s of [-1, 1]) { const g = limb(R.torso, s * .04 - .03, .55, -.12), q = new Body(); q.add(rag(.1, s > 0 ? .42 : .32, rng(40 + s), -.12), 'cloth', (x, y) => mixHex('#b63a2c', '#5e1713', -y * 1.7)); g.add(q.mesh()); R.tails.push({ g, a: Math.PI, k: 1.7, sc: 1 }); } }
   /* machete */
   R.weapon = limb(R.fR, .01, -.325, .006); b = new Body(); const bl = new THREE.Shape(); bl.moveTo(-.022, 0); bl.lineTo(-.024, .3); bl.quadraticCurveTo(-.03, .46, .012, .56); bl.quadraticCurveTo(.052, .5, .046, .36); bl.lineTo(.024, .02); bl.closePath();
   const bg = new THREE.ExtrudeGeometry(bl, { depth: .008, bevelEnabled: true, bevelThickness: .003, bevelSize: .006, bevelSegments: 1, curveSegments: 6 }); bg.translate(0, 0, -.004); bg.rotateX(Math.PI / 2); bg.rotateZ(Math.PI / 2);
   b.add(bg, 'hard', (x, y, z) => y < -.014 ? '#f4f6f0' : z > .42 && y > .0 ? '#a08d80' : '#aeb7b4', [0, 0, .075]).add(taper([[0, .004, -.075], [0, 0, 0], [0, 0, .075]], [.021, .0165, .019], 6, 8), 'cloth', '#4a2c20').box(.03, .06, .014, 'hard', brass, [0, 0, .078]).sph(.02, 'hard', brass, [0, .004, -.082]);
-  R.blade = b.mesh(); R.weapon.add(R.blade); if (o.npc) R.blade.visible = false; R.gun = limb(R.fR, .008, -.32, .008); b = new Body(); b.rbox(.034, .235, .046, .008, 'hard', '#2c3235', [0, -.075, .03]).rbox(.03, .2, .03, .006, 'hard', '#454e52', [0, -.07, -.004]).rbox(.034, .046, .125, .01, 'hard', '#5b3a28', [0, .008, -.045], [.18, 0, 0]).box(.008, .05, .035, 'hard', '#23282a', [0, -.05, -.03]).box(.008, .014, .014, 'hard', '#efe7cf', [0, -.185, .058]); R.gun.add(b.mesh()); R.gun.visible = false; R.tip = limb(R.weapon, 0, -.01, .62); R.mid = limb(R.weapon, 0, 0, .16);
+  R.blade = b.mesh(); R.weapon.add(R.blade); if (o.npc || o.lab) R.blade.visible = false; if (!o.npc) R.head.scale.setScalar(.93); R.gun = limb(R.fR, .008, -.32, .008); b = new Body(); b.rbox(.034, .235, .046, .008, 'hard', '#2c3235', [0, -.075, .03]).rbox(.03, .2, .03, .006, 'hard', '#454e52', [0, -.07, -.004]).rbox(.034, .046, .125, .01, 'hard', '#5b3a28', [0, .008, -.045], [.18, 0, 0]).box(.008, .05, .035, 'hard', '#23282a', [0, -.05, -.03]).box(.008, .014, .014, 'hard', '#efe7cf', [0, -.185, .058]); R.gun.add(b.mesh()); R.gun.visible = false; R.tip = limb(R.weapon, 0, -.01, .62); R.mid = limb(R.weapon, 0, 0, .16);
   R.joints = [R.hips, R.torso, R.head, R.aL, R.aR, R.fL, R.fR, R.lL, R.lR, R.sL, R.sR, R.weapon]; return R;
 }
 
