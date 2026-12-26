@@ -16,6 +16,7 @@ Unity prototipinden ayrı, tarayıcıda çalışan küçük bir deneme sürümü
 | Sol tık | Çift vuruş, basılı tutunca güçlü vuruş |
 | F (tabanca yokken sağ tık) | Tekme, tam saldırı anında karşı vuruş |
 | Sağ tık basılı, sol tık | Nişan, ateş |
+| X | Molotof |
 | T, G, L, J | Doldur, biyo mermi, fener, hatıralar |
 | B | Geri bildirim notu |
 | Space | Yuvarlan |
