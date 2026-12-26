@@ -81,7 +81,7 @@ function makeTextures() {
 }
 
 /* ---------- materials ---------- */
-const MATS = {};
+const MATS = {}, HOLE = { value: new THREE.Vector4(0, 0, 1, 0) };
 let toonRamp;
 function makeMaterials() {
   toonRamp = new THREE.DataTexture(new Uint8Array([70, 70, 70, 158, 158, 158, 255, 255, 255, 255, 255, 255]), 4, 1, THREE.RGBFormat);
@@ -90,9 +90,11 @@ function makeMaterials() {
   MATS.flat = mk(null); MATS.flat2 = mk(null, { side: THREE.DoubleSide });
   for (const k in TEX) MATS[k] = mk(TEX[k]);
   MATS.leaf.side = MATS.cloth.side = THREE.DoubleSide;
+  // trees: a soft window opens in whatever stands between the camera and the hero
+  for (const [k, src] of [['tleaf', 'leaf'], ['tbark', 'bark']]) { const m = MATS[k] = MATS[src].clone(); m.onBeforeCompile = s => { s.uniforms.hole = HOLE; s.fragmentShader = 'uniform vec4 hole;\nfloat bay(vec2 p){ p=floor(mod(p,4.)); vec4 r=p.y<1.?vec4(0.,8.,2.,10.):p.y<2.?vec4(12.,4.,14.,6.):p.y<3.?vec4(3.,11.,1.,9.):vec4(15.,7.,13.,5.); return ((p.x<1.?r.x:p.x<2.?r.y:p.x<3.?r.z:r.w)+.5)/16.; }\n' + s.fragmentShader.replace('void main() {', `void main() { float hk=1.; if(hole.w>0. && vViewPosition.z<hole.w-1.2){ vec2 q=(gl_FragCoord.xy-hole.xy)/hole.z; hk=min(smoothstep(.62,1.25,length(q)),smoothstep(.3,.5,vViewPosition.z/hole.w)); if(hk<bay(gl_FragCoord.xy)) discard; }`).replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', 'gl_FragColor = vec4( outgoingLight, hk<.99?.5:diffuseColor.a );'); }; }
   MATS.glow = new THREE.MeshBasicMaterial({ vertexColors: true });
 }
-const UVSCALE = { wood: .42, floor: .42, shingle: .55, concrete: .3, metal: .45, brick: .7, grate: .7, leaf: .6, bark: .5, cloth: 1.1 };
+const UVSCALE = { wood: .42, floor: .42, shingle: .55, concrete: .3, metal: .45, brick: .7, grate: .7, leaf: .6, bark: .5, tleaf: .6, tbark: .5, cloth: 1.1 };
 
 /* ---------- builder: collects shapes, merges them per material ---------- */
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _c = new THREE.Color();
