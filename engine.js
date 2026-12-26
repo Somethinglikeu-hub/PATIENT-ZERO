@@ -169,7 +169,7 @@ class InkRenderer {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.setPixelRatio(1); r.autoClear = true;
     this.quality = 1; this.weak = false; this.gpu = '';
-    try { const g = r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); this.gpu = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; this.weak = /intel|swiftshader|mali|adreno|powervr|apple gpu/i.test(this.gpu); } catch (e) { }
+    try { const g = r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); this.gpu = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; this.weak = /intel|swiftshader|mali|adreno|powervr|apple gpu/i.test(this.gpu); } catch (e) { } if (this.weak) r.shadowMap.type = THREE.BasicShadowMap; // hard edges cost a third
     this.col = new THREE.WebGLRenderTarget(4, 4); this.col.texture.encoding = THREE.sRGBEncoding; this.col.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
     this.mid = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
     const V = v => ({ value: v });
