@@ -217,7 +217,9 @@ const KIND = [
   { name: 'Evre 2 mavi', hp: 3.4, sp: [3.7, 4.4], r: .36, sk: ['#5d7078', '#566a75'], dk: '#1f2c35', claw: '#d8d6c4', eye: '#8ffbff', scale: 1.02, lean: 1.12 },
   { name: 'Evre 2 kırmızı', hp: 9, sp: [1.9, 2.2], r: .66, sk: ['#8a4a3f', '#7f4238'], dk: '#3a1513', claw: '#2b1c18', eye: '#ffb347', scale: 1.24, lean: .5 },
   { name: 'Evre 3 tükürücü', hp: 4.2, sp: [2.0, 2.4], r: .42, sk: ['#7f8a58', '#73804f'], dk: '#36401f', claw: '#4b4a22', eye: '#d8ff7a', scale: 1.08, lean: .5, core: ['#e8ff8a', '#7ab52e'] },
-  { name: 'Bekçi', hp: 42, sp: [2.0, 2.0], r: .95, sk: ['#6b4650'], dk: '#24141c', claw: '#1a1214', eye: '#ff6a3a', scale: 1.78, lean: .5 }
+  { name: 'Bekçi', hp: 42, sp: [2.0, 2.0], r: .95, sk: ['#6b4650'], dk: '#24141c', claw: '#1a1214', eye: '#ff6a3a', scale: 1.78, lean: .5 },
+  { name: 'Boğulmuş', hp: 4.4, sp: [1.7, 2.3], r: .4, sk: ['#7fa09a', '#6f938f'], dk: '#2c4a4c', claw: '#3d5548', eye: '#e8fff4', scale: 1.1, lean: .7 },
+  { name: 'Kök', hp: 36, sp: [0, 0], r: .85, sk: ['#8f3040'], dk: '#4a1420', claw: '#4a1420', eye: '#ff8a4a', scale: 1, lean: 0 }
 ];
 const OUTFIT = [{ s: '#8f3f36', s2: '#5e2925', p: '#3d4856' }, { s: '#9db3a8', s2: '#6f8a80', p: '#9db3a8' }, { s: '#4a5c70', s2: '#33414f', p: '#3c4a5a' }, { s: '#a08a58', s2: '#6d5c38', p: '#4b4234' }];
 const blotch = (x, y, z, k = 1) => Math.sin(x * 23 * k + y * 11 * k) * Math.sin(y * 19 * k - z * 13 * k) + Math.sin(z * 29 * k + x * 7 * k) * .6;
@@ -257,6 +259,7 @@ function makeMutant(seed = 1, kind = 0) {
     b.add(sculpt(.075, .095, .07, [[.42, .15, .9, .25, -.3], [-.42, .15, .9, .25, -.3], [0, -.5, .9, .24, -.32]], 18, 14), 'flesh', (x, y, z) => Math.min(Math.hypot(x - .028, y - .014), Math.hypot(x + .028, y - .014)) < .018 || Math.hypot(x * .8, y + .045) < .02 ? '#1c0508' : mixHex(sk, bone, .35), [-.3, .5, .13], [-.35, -.35, .4]);
     b.add(loft([[.02, .235, .185], [.12, .25, .215, .01], [.2, .285, .235, .02, .008]], { seg: 24, open: true, dy: (a, t) => t > .75 ? Math.sin(a * 6) * .05 : 0, mod: fold(9, .03) }), 'cloth', (x, y) => mixHex(O.s, '#1c1614', .45)); }
   R.torso.add(b.mesh(mat));
+  if (kind === 5) for (let i = 0; i < 7; i++) { const a = r() * TAU; strip(R.torso, .05 + r() * .05, .35 + r() * .4, i % 2 ? '#4f6b3a' : '#38543a', [Math.sin(a) * .15, .3 + r() * .1, Math.cos(a) * .12], a); }
   if (kind === 0) for (let i = 0; i < 3; i++) strip(R.torso, .08 + r() * .05, .16 + r() * .2, O.s, [(i - 1) * .085, .1, .11], 0); if (!blue) for (let i = 0; i < 3; i++) { const a = r() * TAU; strip(R.hips, .1, .18 + r() * .2, O.s2, [Math.sin(a) * .14 * hw, .03, Math.cos(a) * .115 * hw], a); }
 
   /* head */

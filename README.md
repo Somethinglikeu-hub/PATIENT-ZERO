@@ -12,6 +12,10 @@ Unity prototipinden ayrı, tarayıcıda çalışan küçük bir deneme sürümü
 
 ![Şehir](gorseller/9_sehir.png)
 
+![Liman](gorseller/19_liman.png)
+
+![Kök](gorseller/20_kok.png)
+
 ![Hastane meydanı](gorseller/12_hastane_meydani.png)
 
 | Tuş | Aksiyon |
@@ -24,11 +28,12 @@ Unity prototipinden ayrı, tarayıcıda çalışan küçük bir deneme sürümü
 | X | Molotof |
 | T, G, L, J | Doldur, biyo mermi, fener, hatıralar |
 | B | Geri bildirim notu |
+| N | Harita |
 | Esc, K | Kaydet ve yükle, tuş göstergesi |
 | Space | Yuvarlan |
 | E | Etkileşim |
 | Q / R, tekerlek | Kamera, zum |
 
-Dosyalar: `engine.js` çizim, `characters.js` karakter ve yaratıklar, `world.js` ev ve sığınak, `city.js` köprü, şehir ve Kat -2, `district.js` valilik, hastane ve Kat -3, `flash.js` geçmiş sahneleri, `game.js` kurallar ve dövüş.
+Dosyalar: `engine.js` çizim, `characters.js` karakter ve yaratıklar, `world.js` ev ve sığınak, `city.js` köprü, şehir ve Kat -2, `district.js` valilik, hastane ve Kat -3, `harbour.js` liman, ada, Kök ve Kat -4, `places.js` kamp, tarla ve sokak ayrıntıları, `flash.js` geçmiş sahneleri ve finaller, `game.js` kurallar ve dövüş.
 
 Tüm hakları saklıdır © 2026 Kerem (@Somethinglikeu-hub)
