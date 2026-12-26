@@ -75,6 +75,8 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 #touch button{position:absolute;pointer-events:auto;width:66px;height:66px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);font-size:17px;font-weight:700;padding:0}
 body.t #touch{display:block}body.t.menu #touch{display:none}
 @media(max-width:620px){#title{justify-content:flex-start;background:linear-gradient(180deg,#efe7cff2,#efe7cfb0 28%,#efe7cf00 55%)}#title .keys{display:none}#goal{left:12px;top:12px;font-size:16px}#day{right:12px;top:12px}#vit{left:10px;bottom:10px}#face{width:84px;height:84px}#bars{width:200px;padding-left:22px;margin-left:-14px}#bag{bottom:auto;top:84px;left:12px;right:12px;max-width:none;justify-content:flex-start;gap:4px}#bag button{width:46px;height:50px}#bag svg{width:22px;height:22px}#bag em{display:none}#bag kbd{display:none}#side{bottom:104px;right:10px;flex-direction:row}#touch button{translate:0 -34px}#say{bottom:auto;top:200px;font-size:18px}#raid{top:146px}#stick{bottom:170px}}
+.panel textarea{width:100%;font:500 18px/1.35 "Barlow Condensed",sans-serif;padding:8px 10px;border:2.5px solid var(--ink);background:#fff;color:var(--ink);resize:vertical;user-select:text;-webkit-user-select:text;touch-action:auto}
+#nb{position:absolute;right:18px;top:92px;pointer-events:auto;background:var(--paper);border:2.5px solid var(--ink);font-size:15px;padding:2px 10px;min-height:32px}@media(max-width:620px){#nb{top:138px;right:12px}}
 </style>
 </head>
 <body class="menu">
@@ -88,6 +90,7 @@ body.t #touch{display:block}body.t.menu #touch{display:none}
   <div id="ask" class="cap"><kbd>E</kbd><span></span><i></i></div>
   <div id="say" class="cap"></div>
   <div id="ret"></div>
+  <button id="nb">Not (B)</button>
   <div id="side"><button id="jr" title="Hatıralar"></button><button id="lamp" title="Fener"></button><span id="gun"></span></div>
   <div id="grab" class="cap"><span>Kurtul! Hızlıca bas</span><u><b></b></u></div>
 </div>
@@ -99,15 +102,15 @@ body.t #touch{display:block}body.t.menu #touch{display:none}
   <button class="go" id="new">Yükleniyor…</button>
   <button class="go" id="cont" style="display:none">Devam et</button>
   <button class="go" id="arena" style="display:none">Dövüş provası</button>
-  <div class="keys cap">WASD yürü, Shift koş, Space yuvarlan. Sol tık çift vuruş, basılı tut güçlü vuruş, sağ tık tekme (tabanca bulunca nişan, tekme F). E etkileşim, T doldur, L fener, J hatıralar, Q / R kamera, tekerlek zum, H arayüzü gizle, M ses.</div>
+  <div class="keys cap">WASD yürü, Shift koş, Space yuvarlan. Sol tık çift vuruş, basılı tut güçlü vuruş, sağ tık tekme (tabanca bulunca nişan, tekme F). E etkileşim, T doldur, L fener, J hatıralar, B not bırak, Q / R kamera, tekerlek zum, H arayüzü gizle, M ses.</div>
 </div>
 <div class="panel cap" id="panel"></div>
 <div id="fade"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="engine.js?v=3"></script>
-<script src="characters.js?v=3"></script>
-<script src="world.js?v=3"></script>
-<script src="city.js?v=3"></script>
-<script src="game.js?v=3"></script>
+<script src="engine.js?v=4"></script>
+<script src="characters.js?v=4"></script>
+<script src="world.js?v=4"></script>
+<script src="city.js?v=4"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>
