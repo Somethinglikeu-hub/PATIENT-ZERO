@@ -1,44 +1,44 @@
-# PATIENT ZERO: tarayıcı demosu
+# PATIENT ZERO
 
-Oyna: https://somethinglikeu-hub.github.io/PATIENT-ZERO/
+Play: https://somethinglikeu-hub.github.io/PATIENT-ZERO/
 
-Unity prototipinden ayrı, tarayıcıda çalışan küçük bir deneme sürümü. Kurulum gerekmez.
+A comic-style survival horror game that runs in the browser, on desktop and on phones. No install. English and Turkish: switch on the title screen or in the pause menu.
 
-![Karakol](gorseller/10_karakol.png)
+You crawl out of a helicopter wreck with no memory. Keep the shelter's generator burning, take your injections, survive the raids at night, and find out what you did to the first patient. Five endings.
 
-![Hasat](gorseller/17_hasat.png)
+![The creature](gorseller/21_yaratik.png)
 
-![Geçmiş](gorseller/18_gecmis.png)
+![Harvest](gorseller/17_hasat.png)
 
-![Yaratık](gorseller/21_yaratik.png)
+![The Root](gorseller/20_kok.png)
 
-![Şehir](gorseller/9_sehir.png)
+![Harbour](gorseller/19_liman.png)
 
-![Liman](gorseller/19_liman.png)
-
-![Kök](gorseller/20_kok.png)
-
-![Hastane meydanı](gorseller/12_hastane_meydani.png)
-
-| Tuş | Aksiyon |
+| Key | Action |
 |---|---|
-| WASD, Shift | Yürü, koş |
-| Sol tık | Çift vuruş, basılı tutunca güçlü vuruş |
-| V basılı, bırak | Girdap, savurma. Öfke doluysa Hasat |
-| F (tabanca yokken sağ tık) | Tekme, tam saldırı anında karşı vuruş |
-| Sağ tık basılı, sol tık | Nişan, ateş |
-| X | Molotof |
-| T, G, L, J | Doldur, biyo mermi, fener, hatıralar |
-| 1-6 | Yemek, matara, bandaj, kit, molotof, iğne |
-| B | Geri bildirim notu |
-| N | Harita |
-| Esc, K | Kaydet ve yükle, tuş göstergesi |
-| Space | Yuvarlan |
-| E | Etkileşim |
-| Q / R, tekerlek | Kamera, zum |
+| WASD, Shift | Walk, run |
+| Left click | Strike, hold for a heavy hit |
+| Hold V, let go | Whirlwind, then throw. With full rage: Harvest |
+| F | Kick, or finish a staggered enemy |
+| Hold right click, left click | Aim, fire |
+| Space | Roll |
+| E | Interact |
+| 1-6 | Food, canteen, bandage, kit, molotov, injection |
+| T, G, L | Reload, bio rounds, flashlight |
+| J, N | Memories, map |
+| Q / R, wheel | Camera, zoom |
+| Esc, B, K | Pause and save, leave a note, hide key hints |
 
-İnsanlık sıfırlanınca oyun bitmez, yaratığa dönüşürsün: sol tık pençe, sağ tık atılma, V kükreme, E beslenme, J hatıraya tutunma. Canavar barı dolmadan iğneye ulaş.
+When your humanity reaches zero you do not die, you turn. As the creature: left click claws, right click pounces, V roars, E feeds, J holds on to a memory. Reach an injection before the monster bar fills.
 
-Dosyalar: `engine.js` çizim, `characters.js` karakter ve yaratıklar, `world.js` ev ve sığınak, `city.js` köprü, şehir ve Kat -2, `district.js` valilik, hastane ve Kat -3, `harbour.js` liman, ada, Kök ve Kat -4, `places.js` kamp, tarla ve sokak ayrıntıları, `flash.js` geçmiş sahneleri ve finaller, `game.js` kurallar ve dövüş.
+Attacks cost stamina. On a phone the buttons are on screen; turn it sideways to see more.
 
-Tüm hakları saklıdır © 2026 Kerem (@Somethinglikeu-hub)
+## Türkçe
+
+Aynı oyun Türkçe de oynanır: giriş ekranındaki "Türkçe" düğmesine bas.
+
+## Files
+
+`lang.js` language, `engine.js` drawing, `characters.js` people and creatures, `world.js` house and shelter, `city.js` bridge, city and Floor -2, `district.js` town hall, hospital and Floor -3, `harbour.js` harbour, island, the Root and Floor -4, `places.js` camp, field and street details, `flash.js` memories and endings, `game.js` rules and fighting.
+
+All rights reserved © 2026 Kerem (@Somethinglikeu-hub)
