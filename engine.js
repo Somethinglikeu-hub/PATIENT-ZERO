@@ -169,7 +169,7 @@ class InkRenderer {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.setPixelRatio(1); r.autoClear = true;
     this.quality = 1; this.weak = false; this.gpu = '';
-    try { const g = r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); this.gpu = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; this.weak = /intel|swiftshader|mali|adreno|powervr|apple gpu/i.test(this.gpu); } catch (e) { } if (this.weak) r.shadowMap.type = THREE.BasicShadowMap; // hard edges cost a third
+    try { const g = r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); this.gpu = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; this.weak = /intel|swiftshader|mali|adreno|powervr|xclipse|videocore|apple gpu/i.test(this.gpu); } catch (e) { } this.phone = matchMedia('(hover:none) and (pointer:coarse)').matches; if (this.phone) this.weak = true; if (this.weak) r.shadowMap.type = THREE.BasicShadowMap; // hard edges cost a third
     this.col = new THREE.WebGLRenderTarget(4, 4); this.col.texture.encoding = THREE.sRGBEncoding; this.col.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
     this.mid = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
     const V = v => ({ value: v });
@@ -212,7 +212,7 @@ class InkRenderer {
   size(w, h, dpr) {
     this.r.setSize(Math.round(w * dpr), Math.round(h * dpr), false); const n = w * h * dpr * dpr;
     // native pixels by default; strong cards draw more and scale down, very large windows on weak cards draw a little less
-    const ss = this.ss || clamp(Math.sqrt((this.weak ? 2.3e6 : 6e6) / n), .7, this.weak ? 1 : 1.5) * this.quality, W = Math.round(w * dpr * ss), H = Math.round(h * dpr * ss);
+    const ss = this.ss || clamp(Math.sqrt((this.phone ? 1.25e6 : this.weak ? 2.3e6 : 6e6) / n), .5, this.weak ? 1 : 1.5) * this.quality, W = Math.round(w * dpr * ss), H = Math.round(h * dpr * ss);
     this.col.setSize(W, H); this.mid.setSize(W, H); this.u.px.value.set(1 / W, 1 / H); this.fu.px.value.set(1 / W, 1 / H); this.fu.sharp.value = ss < .97 ? .55 : .3; this.scale = ss;
     this.u.lw.value = Math.max(1, H / 1000 * (h < 520 ? 1.4 : 1));
   }

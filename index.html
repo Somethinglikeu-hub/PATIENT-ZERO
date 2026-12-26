@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <title>Patient Zero demo</title>
 <meta name="claude:search" content="Playable browser demo of Patient Zero, a survival horror game with an inked comic look. The player walks from a helicopter wreck past an ivy-covered farmhouse to an underground shelter, gathers wood, feeds an amber generator, takes injections to stay human, reinforces three doors, survives night raids by mutants, repairs a bridge and searches a rainy city and a hospital with a flashlight and a pistol. A separate fight rehearsal sends waves of three mutant types. Isometric 3D, Turkish interface.">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Geceyi atlat, insan kal. Tarayıcıda oynanan çizgi roman tarzı hayatta kalma korku oyunu.">
+<meta property="og:type" content="website"><meta property="og:title" content="PATIENT ZERO"><meta property="og:description" content="Geceyi atlat, insan kal. Tarayıcıda açılır, indirme yok. Telefonda da çalışır.">
+<meta property="og:url" content="https://somethinglikeu-hub.github.io/PATIENT-ZERO/"><meta property="og:image" content="https://somethinglikeu-hub.github.io/PATIENT-ZERO/gorseller/kapak.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12191a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
 :root{color-scheme:light;--paper:#efe7cf;--ink:#17140f;--amber:#e39a32;--serum:#2f8f7b;--red:#b23a2c}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden;background:#12191a;color:var(--ink);font:600 17px/1.3 "Barlow Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{height:100%;margin:0;overflow:hidden;background:#12191a;color:var(--ink);font:600 17px/1.3 "Barlow Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
@@ -82,12 +86,16 @@ body.t #touch{display:block}body.t.menu #touch{display:none}
 #rage{height:7px;margin-top:3px}#rage b{background:#b0452e}#rage.full b{background:#ffb04a}#rage.full{animation:low .6s steps(2,jump-none) infinite}
 @media(max-height:520px) and (min-width:621px){body.t #touch button{translate:0 150px}body.t #bag{bottom:auto;top:64px;left:150px;right:210px;max-width:none;justify-content:flex-start;gap:4px}body.t #bag button{width:46px;height:50px}body.t #bag svg{width:22px;height:22px}body.t #bag em,body.t #bag kbd{display:none}body.t #side{bottom:12px;right:272px}body.t #nb{top:18px;right:124px}body.t #say{bottom:auto;top:126px;font-size:17px;max-width:46vw}body.t #vit{scale:.86;transform-origin:left bottom}}
 #day{pointer-events:auto;cursor:pointer}#bars .sta.no{animation:shk .3s}@keyframes shk{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}#mind{position:absolute;display:none;transform:translate(-50%,-100%);font:700 27px/1.05 "Amatic SC",sans-serif;color:#ffe2b0;text-shadow:0 0 7px #000,0 0 3px #000,0 2px 0 #000;max-width:300px;text-align:center;pointer-events:none}#vit.beast #hum,#vit.beast #humN{color:#c23a1c}#vit.beast .r1{stroke:#e0561c!important}#vit.beast #rage{display:none}
+#mb{position:absolute;right:18px;top:130px;pointer-events:auto;background:var(--paper);border:2.5px solid var(--ink);font-size:15px;padding:2px 10px;min-height:32px}#title .tip{display:none}body.t #title .tip{display:block;font-size:17px;margin:12px 0 0}body.t #title .keys,body.t #ask kbd{display:none}body.t #ask{padding-left:12px}#touch button.hot{background:var(--amber)}#touch button:active{transform:scale(.93);background:#f7d79a}
 #panel.wide{width:min(980px,94vw);max-width:94vw}#map{position:relative;width:min(100%,92vh);margin:0 auto;border:2.5px solid var(--ink);background:#e4e6d6;overflow:hidden}#map img{display:block;width:100%;filter:sepia(.35) contrast(1.12)}#map span{position:absolute;transform:translate(-50%,-50%);font:700 clamp(17px,2.3vw,27px)/1 "Amatic SC",sans-serif;background:#efe7cfd9;padding:1px 7px 2px;white-space:nowrap;border:1.5px solid var(--ink)}#map span.q{opacity:.7}#map span.goal{width:20px;height:20px;padding:0;border:3px solid #c23a2c;border-radius:50%;background:none;animation:low .8s steps(2,jump-none) infinite}#map .me{position:absolute;width:0;height:0;border:9px solid transparent;border-left:19px solid #c23a2c;border-right:0;filter:drop-shadow(0 0 1.5px #000)}.route{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}.route b{padding:1px 10px;border:2px solid var(--ink)}.route .on{background:var(--ink);color:var(--paper)}.route .no{opacity:.45}.fl p{margin:3px 0;padding:4px 10px;border:2px solid var(--ink)}.fl .on{background:var(--ink);color:var(--paper)}
 #film{position:fixed;inset:0;display:none;pointer-events:none;color:#f6ecd2}#film::before,#film::after{content:'';position:absolute;left:0;right:0;height:12%;background:#0d0b09}#film::before{top:0}#film::after{bottom:0}#film p{position:absolute;left:5%;right:5%;bottom:14.5%;margin:0;text-align:center;font:700 clamp(30px,4.6vw,50px)/1.05 "Amatic SC","Arial Narrow",sans-serif;text-shadow:0 0 8px #000,0 2px 2px #000}#film small{position:absolute;right:20px;bottom:4%;z-index:1;font-size:14px;opacity:.7}body.film #film{display:block}body.film #hud,body.film #touch{display:none}
 #chain{position:absolute;right:26px;top:38%;display:none;font:700 38px/1 "Amatic SC",sans-serif;color:var(--paper);text-shadow:0 0 5px #000,0 2px 0 #000;transform-origin:right}#chain b{font-size:74px;color:#f2c23c}
 #boss{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(440px,70vw);display:none;text-align:center;font:700 34px/1 "Amatic SC",sans-serif;color:var(--paper);text-shadow:0 0 6px #000,0 2px 0 #000}#boss u{height:14px;border-color:var(--paper)!important;margin-top:3px}#boss b{background:linear-gradient(#e0603a 50%,#a83426 50%)}
 #gun{pointer-events:auto}#gun.bio b,#gun.bio em{color:#b8f07a}
 #kp{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:270px;margin:0 auto 12px;outline:none}#kp output{grid-column:1/-1;background:#10201f;color:#8dff6a;border:2.5px solid var(--ink);font:700 38px/1.3 "Barlow Condensed",monospace;letter-spacing:.24em;text-align:center}#kp button{width:auto;text-align:center;margin:0;font-weight:700;font-size:23px}
+/* phones, last so it wins */
+@media(max-width:620px){#mb{top:138px;right:12px}#nb{top:176px}#saved{right:12px;top:214px}#boss{top:206px;width:64vw;font-size:28px}#raid{top:206px;font-size:18px}#say{top:252px}#chain{top:42%}#bag{right:92px}#side{bottom:124px}#stick{left:8px}#bV{right:181px!important}#goal{max-width:calc(100% - 128px)}.panel{max-height:86%}}
+@media(max-height:520px) and (min-width:621px){body.t #mb{top:18px;right:124px}body.t #nb{top:56px;right:124px}body.t #bag{right:214px;flex-wrap:nowrap}body.t #bars{width:172px}body.t #side{bottom:10px;right:262px;gap:4px}body.t #lamp b{display:none}body.t #side button{padding:3px 5px;font-size:15px}body.t #gun{padding:2px 7px 2px 4px}body.t #gun svg{width:28px}body.t #gun b{font-size:22px}body.t #bag button{width:42px;height:48px}body.t #boss{top:12px;left:54%;width:190px;font-size:24px}body.t #boss u{height:11px}body.t #raid{left:54%;font-size:17px}body.t #saved{top:96px;right:18px}body.t #chain{right:220px;top:44%}#title{justify-content:center;padding-top:10px;padding-bottom:10px}#title h1{font-size:58px}#title h1 br{display:none}#title p{margin:4px 0 6px;font-size:17px;max-width:420px}#title .go{min-height:38px;margin-top:4px;font-size:19px;padding:3px 12px}body.t #title .tip{font-size:15px;margin:6px 0 0}.panel{max-height:94%;padding:10px 16px}.panel h2{font-size:34px}.panel button{min-height:40px;margin-top:6px}#map{width:min(100%,104vh)}}
 </style>
 </head>
 <body class="menu">
@@ -106,7 +114,7 @@ body.t #touch{display:block}body.t.menu #touch{display:none}
   <div id="keys"></div>
   <div id="mind"></div>
   <div id="boss"><span>Bekçi</span><u><b></b></u></div>
-  <button id="nb">Not (B)</button>
+  <button id="nb">Not (B)</button><button id="mb">Harita (N)</button>
   <div id="side"><button id="jr" title="Hatıralar"></button><button id="lamp" title="Fener"></button><span id="gun"></span></div>
   <div id="grab" class="cap"><span>Kurtul! Hızlıca bas</span><u><b></b></u></div>
 </div>
@@ -120,20 +128,21 @@ body.t #touch{display:block}body.t.menu #touch{display:none}
   <button class="go" id="slots" style="display:none">Kayıtlar</button>
   
   <button class="go" id="arena" style="display:none">Dövüş provası</button>
+  <p class="tip cap">Soldaki çubukla yürü, sonuna itince koş. Telefonu yan tutarsan daha geniş görürsün.</p>
   <div class="keys cap">WASD yürü, Shift koş, Space yuvarlan. Sol tık çift vuruş, basılı tut güçlü vuruş (iki vuruştan sonra döner), sağ tık tekme (tabanca bulunca nişan, tekme F). Nişan C ile de açılır, ateş sol tık. E etkileşim, T doldur, G biyo mermi, L fener, J hatıralar, X molotof, B not bırak, Q / R kamera, tekerlek zum, V girdap, H arayüzü gizle, M ses.</div>
 </div>
 <div class="panel cap" id="panel"></div>
 <div id="film"><p></p><small>Geçmek için bir tuşa bas</small></div>
 <div id="fade"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="engine.js?v=11"></script>
-<script src="characters.js?v=11"></script>
-<script src="world.js?v=11"></script>
-<script src="city.js?v=11"></script>
-<script src="harbour.js?v=11"></script>
-<script src="places.js?v=11"></script>
-<script src="flash.js?v=11"></script>
-<script src="district.js?v=11"></script>
-<script src="game.js?v=11"></script>
+<script src="engine.js?v=12"></script>
+<script src="characters.js?v=12"></script>
+<script src="world.js?v=12"></script>
+<script src="city.js?v=12"></script>
+<script src="harbour.js?v=12"></script>
+<script src="places.js?v=12"></script>
+<script src="flash.js?v=12"></script>
+<script src="district.js?v=12"></script>
+<script src="game.js?v=12"></script>
 </body>
 </html>
