@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>RUINMAKER</title>
+<style>html,body{margin:0;height:100%;background:#0b0c12;color:#e8e4dc}#wait{height:100%;display:grid;place-content:center;text-align:center;font:18px/1.5 system-ui,sans-serif;padding:0 24px}</style></head>
+<body><div id="wait">Loading</div>
+<script>
+// The game files here are encrypted. The key is the part of the link after #, which browsers never send to the server.
+(async () => {
+  const say = t => { document.getElementById('wait').textContent = t; };
+  try {
+    if (!location.hash.slice(1)) return say('This link is incomplete. Ask the person who sent it for the full link.');
+    if (!matchMedia('(any-pointer: fine)').matches) return say('This game needs a computer with a keyboard and mouse.');
+    let key;
+    const open = async n => { const r = await fetch(n + '.bin'); if (!r.ok) throw Error('download'); const b = await r.arrayBuffer(); const d = await crypto.subtle.decrypt({ name: 'AES-CBC', iv: b.slice(0, 16) }, key, b.slice(16)); return new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
+    let P;
+    try { const s = atob(location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/')); key = await crypto.subtle.importKey('raw', Uint8Array.from(s, c => c.charCodeAt(0)), 'AES-CBC', false, ['decrypt']); }
+    catch { return say('This link is not right. Ask for the full link again.'); }
+    try { P = JSON.parse(new TextDecoder().decode(await open(0))); }
+    catch (e) { return say(e.message === 'download' || e instanceof TypeError ? 'Could not download the game. Check the connection and reload.' : 'This link is not right. Ask for the full link again.'); }
+    const url = (d, type) => URL.createObjectURL(new Blob([d], { type }));
+    const img = {}; for (const k in P.images) img[k] = url(Uint8Array.from(atob(P.images[k]), c => c.charCodeAt(0)), 'image/png');
+    window.RM = { url: p => img[p], fetch: async p => p in P.data ? { ok: true, json: async () => JSON.parse(P.data[p]) } : { ok: true, arrayBuffer: () => open(P.bins[p]) } };
+    const map = P.map; for (const k in P.js) map.imports['rm/' + k] = url(P.js[k], 'text/javascript');
+    const add = (tag, o) => document.head.appendChild(Object.assign(document.createElement(tag), o));
+    add('link', { rel: 'stylesheet', href: P.fonts }); add('style', { textContent: P.css }); add('script', { type: 'importmap', textContent: JSON.stringify(map) });
+    document.body.innerHTML = P.body; add('script', { type: 'module', src: map.imports['rm/main.js'] });
+  } catch (e) { console.error(e); const w = document.getElementById('wait'); if (w) say('The game could not start in this browser. Try a current Chrome or Edge.'); }
+})();
+</script></body></html>
