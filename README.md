@@ -39,7 +39,7 @@ Aynı oyun Türkçe de oynanır: giriş ekranındaki "Türkçe" düğmesine bas.
 
 ## Files
 
-`lang.js` language, `engine.js` drawing, `characters.js` people and creatures, `world.js` house and shelter, `city.js` bridge, city and Floor -2, `district.js` town hall, hospital and Floor -3, `harbour.js` harbour, island, the Root and Floor -4, `places.js` camp, field and street details, `details.js` small props and leafy trees, `flash.js` memories and endings, `intro.js` the opening film, `ses.js` sound, `sesler/` recorded voices and effects, `game.js` rules and fighting.
+`lang.js` language, `engine.js` drawing, `characters.js` people and creatures, `world.js` house and shelter, `city.js` bridge, city and Floor -2, `district.js` town hall, hospital and Floor -3, `harbour.js` harbour, island, the Root and Floor -4, `places.js` camp, field and street details, `details.js` small props and leafy trees, `flash.js` memories and endings, `intro.js` the opening film, `canavar.js` skill trees, hunters and the creature endings, `ses.js` sound, `sesler/` recorded voices and effects, `game.js` rules and fighting.
 
 Voices and sound effects made with ElevenLabs (elevenlabs.io).
 

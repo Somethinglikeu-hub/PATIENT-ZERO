@@ -160,7 +160,7 @@ function makeHero(o = {}) {
   R.torso.add(b.mesh());
 
   /* head */
-  R.head = limb(R.torso, 0, .625, .012); b = new Body();
+  R.head = limb(R.torso, 0, .625, .012); b = new Body(); if (o.bald) { const add = b.add; b.add = function (g, k, ...q) { return k === 'hair' ? this : add.call(this, g, k, ...q); }; } // under a helmet
   const skin = (x, y, z) => { const e = Math.min(Math.hypot((x - .042) * .8, y - .004), Math.hypot((x + .042) * .8, y - .004)), q = z < .02 ? 9 : Math.min(Math.hypot(x - .06, y + .03), Math.hypot(x + .06, y + .03)); if (!o.npc && z > -.045) { const lip = Math.abs(x) < .026 && y > -.076 && y < -.056, line = -.052 - .02 * clamp(z / .1, 0, 1) + Math.abs(x) * .62 + blotch(x, y, z, 2.4) * .006, mu = Math.abs(x) < .04 && y < -.036 - Math.abs(x) * .3 && y > -.058; if (!lip && (y < line || mu)) return mixHex(mixHex(sk, beard, .5), sk, clamp(1 - (line - y) / .02, 0, .55) * (mu ? .4 : 1)); }
     return e < .026 && z > .05 ? mixHex(sk, '#b98268', .55 * (1 - e / .026) + .1) : z < .02 ? mixHex(sk, skD, .3) : y < -.012 && y > -.042 && Math.abs(x) < .02 ? mixHex(sk, '#d98a6c', .3) : mixHex(sk, '#dc8f74', Math.max(0, .32 - q * 9)); };
   b.add(face(.101, .138, .117, [[.4, .05, .92, .17, -.085], [-.4, .05, .92, .17, -.085], [.36, .27, .9, .17, .045], [-.36, .27, .9, .17, .045], [.66, -.14, .72, .2, .06], [-.66, -.14, .72, .2, .06], // sockets, brow, cheekbones
@@ -243,7 +243,8 @@ const KIND = [
   { name: 'Bekçi', hp: 42, sp: [2.0, 2.0], r: .95, sk: ['#6b4650'], dk: '#24141c', claw: '#1a1214', eye: '#ff6a3a', scale: 1.78, lean: .5 },
   { name: 'Boğulmuş', hp: 4.4, sp: [1.7, 2.3], r: .4, sk: ['#7fa09a', '#6f938f'], dk: '#2c4a4c', claw: '#3d5548', eye: '#e8fff4', scale: 1.1, lean: .7 },
   { name: 'Kök', hp: 36, sp: [0, 0], r: .85, sk: ['#8f3040'], dk: '#4a1420', claw: '#4a1420', eye: '#ff8a4a', scale: 1, lean: 0 },
-  { name: 'Kalkanlı', hp: 6, sp: [1.7, 2.1], r: .46, sk: ['#84867c'], dk: '#3f4441', claw: '#5a432c', eye: '#ffb45a', scale: 1.14, lean: .3 }
+  { name: 'Kalkanlı', hp: 6, sp: [1.7, 2.1], r: .46, sk: ['#84867c'], dk: '#3f4441', claw: '#5a432c', eye: '#ffb45a', scale: 1.14, lean: .3 },
+  { name: 'Avcı', hp: 4.6, sp: [2.7, 3.2], r: .36, sk: ['#46505a'], dk: '#2c343c', claw: '#2c343c', eye: '#e0472c', scale: 1, lean: 0 }
 ];
 /* who they were: eight townspeople, so a crowd is not one man copied eight times */
 const FOLK = [
@@ -262,9 +263,13 @@ const blotch = (x, y, z, k = 1) => Math.sin(x * 23 * k + y * 11 * k) * Math.sin(
 // every look is built once; each enemy after that is a cheap copy that shares the shapes
 const MUTS = {}, LOOKS = [8, 3, 2, 3, 1, 4, 1, 2];
 function makeMutant(seed = 1, kind = 0) {
-  const n = LOOKS[kind] || 1, v = (seed % n + n) % n, key = kind + ':' + v, T = MUTS[key] || (MUTS[key] = buildMutant(v + 1, kind)), map = new Map(), root = T.root.clone(true), mat = T.mat.clone(); mat.onBeforeCompile = T.mat.onBeforeCompile; mat.emissive = new THREE.Color(0);
-  const walk = (a, b) => { map.set(a, b); if (b.material === T.mat) b.material = mat; else if (b.material && (b.material.isMeshBasicMaterial || b.isSprite)) b.material = b.material.clone(); a.children.forEach((c, i) => walk(c, b.children[i])); }; walk(T.root, root);
-  const R = {}, g = q => q && q.isObject3D ? map.get(q) : q; for (const k in T) { const q = T[k]; R[k] = Array.isArray(q) ? q.map(e => e.isObject3D ? map.get(e) : { ...e, g: g(e.g) }) : g(q); } R.mat = mat; const j = .96 + Math.random() * .08; root.scale.multiplyScalar(j); R.scale *= j; return R;
+  const n = LOOKS[kind] || 1, v = (seed % n + n) % n, key = kind + ':' + v, T = MUTS[key] || (MUTS[key] = buildMutant(v + 1, kind)), R = cloneRig(T), j = .96 + Math.random() * .08; R.root.scale.multiplyScalar(j); R.scale *= j; return R;
+}
+// the same geometry again with its own material, so one of them can flash without the others
+function cloneRig(T) {
+  const T0 = T.mat || charMat, map = new Map(), root = T.root.clone(true), mat = T0.clone(); mat.onBeforeCompile = T0.onBeforeCompile; mat.emissive = new THREE.Color(0);
+  const walk = (a, b) => { map.set(a, b); if (b.material === T0) b.material = mat; else if (b.material && (b.material.isMeshBasicMaterial || b.isSprite)) b.material = b.material.clone(); a.children.forEach((c, i) => walk(c, b.children[i])); }; walk(T.root, root);
+  const R = {}, g = q => q && q.isObject3D ? map.get(q) : q; for (const k in T) { const q = T[k]; R[k] = Array.isArray(q) ? q.map(e => e.isObject3D ? map.get(e) : { ...e, g: g(e.g) }) : g(q); } R.mat = mat; if (!R.scale) R.scale = 1; return R;
 }
 function buildMutant(seed = 1, kind = 0) {
   const K = KIND[kind], r = rng(seed * 97 + kind * 13 + 5), root = new THREE.Group(), mat = charMat.clone(); mat.onBeforeCompile = charMat.onBeforeCompile; mat.emissive = new THREE.Color(0);
