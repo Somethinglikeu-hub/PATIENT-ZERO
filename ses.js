@@ -3,7 +3,9 @@
 window.SES = (() => {
   const FX = 'boom chop death1 death2 door growl1 growl2 hit1 hit2 hurt1 hurt2 roar shield shot shriek1 shriek2 slam1 slam2 step1 step2 step3 swing'.split(' '), LOOPS = ['forest', 'bunker', 'drone', 'heli'];
   let ac = null, out, fx, vox, amb, wet, ana, wave, mute = false, duck = 1, cur = []; const buf = {}, wait = {}, last = {}, loops = {};
-  const load = n => buf[n] ? Promise.resolve(buf[n]) : wait[n] || (wait[n] = fetch(`sesler/${n}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(b => buf[n] = tune(n, b)).catch(() => { delete wait[n]; return null; }));
+  // the files can come down while the title screen is up; decoding has to wait for the first click
+  const raw = {}, bytes = n => raw[n] || (raw[n] = fetch(`sesler/${n}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { delete raw[n]; throw e; }));
+  const load = n => buf[n] ? Promise.resolve(buf[n]) : wait[n] || (wait[n] = bytes(n).then(b => { delete raw[n]; return b; }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(b => buf[n] = tune(n, b)).catch(() => { delete wait[n]; return null; }));
   // recordings come in very different strengths and some start late: measure once, even them out
   function tune(n, b) { const a = b.getChannelData(0), H = b.sampleRate * .02 | 0, e = []; let m = 1e-4; for (let i = 0; i + H <= a.length; i += H) { let s = 0; for (let j = 0; j < H; j += 2) s += a[i + j] ** 2; const v = Math.sqrt(s / H * 2); e.push(v); if (v > m) m = v; } const L = LOOPS.includes(n.slice(3)), want = n === 'fx/heli' ? .13 : L ? .085 : n.startsWith('fx/') ? .27 : .22; b.k = Math.max(.15, Math.min(n.startsWith('fx/') ? 7 : 2.6, want / m)); b.off = L || !n.startsWith('fx/') || n === 'fx/crash' ? 0 : Math.max(0, e.findIndex(v => v > m * .16) * .02 - .015); return b; }
   function init(a) {
@@ -22,7 +24,8 @@ window.SES = (() => {
   }
   const any = (...a) => a[Math.random() * a.length | 0];
   const id = q => `${window.LANG === 'tr' ? 'tr' : 'en'}/${q}`, KID = 1.13;
-  const voice = (q, o = {}) => play(id(q), Object.assign({ j: 0, bus: vox, own: cur, r: q[0] === 'K' ? KID : 1, radio: q[0] === 'A' }, o));
+  // a line that is still on its way is said as soon as it lands, if that is not too late
+  const voice = (q, o = {}) => { if (ac && !mute && !buf[id(q)]) { const t = ac.currentTime; load(id(q)).then(b => b && ac.currentTime - t < 1.2 && say(q, o)); return true; } return say(q, o); }, say = (q, o = {}) => play(id(q), Object.assign({ j: 0, bus: vox, own: cur, r: q[0] === 'K' ? KID : 1, radio: q[0] === 'A' }, o));
   function quiet() { for (const q of cur) { try { q.g.gain.cancelScheduledValues(0); q.g.gain.setTargetAtTime(0, ac.currentTime, .06); q.s.stop(ac.currentTime + .4); } catch (e) { } } cur = []; }
   function level() { if (!ac || mute) return 0; ana.getByteTimeDomainData(wave); let s = 0; for (const v of wave) s += (v - 128) ** 2; return Math.min(1, Math.sqrt(s / wave.length) / 26); }
   /* background loops overlap their own ends, so there is no seam */
@@ -31,5 +34,5 @@ window.SES = (() => {
     for (const n of LOOPS) { const b = buf['fx/' + n], v = mute ? 0 : want[n] || 0; let L = loops[n]; if (!b || (!L && v <= 0)) continue; if (!L) { L = loops[n] = { g: ac.createGain(), v: 0, next: 0 }; L.g.gain.value = 0; L.g.connect(amb); } L.v += (v - L.v) * Math.min(1, dt * 1.4); L.g.gain.value = L.v; if (v <= 0 && L.v < .004) { continue; }
       if (ac.currentTime > L.next - .25) { const X = Math.min(1.8, b.duration * .2), t = Math.max(ac.currentTime + .02, L.next), s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(b.k, t + X); g.gain.setValueAtTime(b.k, t + b.duration - X); g.gain.linearRampToValueAtTime(0, t + b.duration); s.connect(g); g.connect(L.g); s.start(t); L.next = t + b.duration - X; } }
   }
-  return { init, play, voice, quiet, level, bed, any, load, preload: L => ac ? Promise.all(L.map(q => load(/^[A-Z]\d/.test(q) ? id(q) : 'fx/' + q))) : null, dur: q => { const b = buf[id(q)]; return b ? b.duration / (q[0] === 'K' ? KID : 1) : 0; }, set mute(v) { mute = v; if (v) quiet(); }, get ready() { return !!buf['fx/hit1']; }, get ac() { return ac; }, buf };
+  return { init, play, voice, quiet, level, bed, any, load, async prefetch(L) { const q = L.map(n => /^[A-Z]\d/.test(n) ? id(n) : 'fx/' + n).filter(n => !buf[n] && !wait[n]), run = async () => { while (q.length) { const n = q.shift(); if (!buf[n] && !wait[n]) try { await bytes(n); } catch (e) { } } }; await Promise.all([run(), run(), run(), run()]); }, FX, LOOPS, preload: L => ac ? Promise.all(L.map(q => load(/^[A-Z]\d/.test(q) ? id(q) : 'fx/' + q))) : null, dur: q => { const b = buf[id(q)]; return b ? b.duration / (q[0] === 'K' ? KID : 1) : 0; }, set mute(v) { mute = v; if (v) quiet(); }, get ready() { return !!buf['fx/hit1']; }, get ac() { return ac; }, buf };
 })();
