@@ -17,7 +17,7 @@ You crawl out of a helicopter wreck with no memory. Keep the shelter's generator
 | Key | Action |
 |---|---|
 | WASD, Shift | Walk, run |
-| Left click | Strike, hold for a heavy hit |
+| Left click | Strike, hold for a heavy hit (breaks shields) |
 | Hold V, let go | Whirlwind, then throw. With full rage: Harvest |
 | F | Kick, or finish a staggered enemy |
 | Hold right click, left click | Aim, fire |
@@ -39,6 +39,6 @@ Aynı oyun Türkçe de oynanır: giriş ekranındaki "Türkçe" düğmesine bas.
 
 ## Files
 
-`lang.js` language, `engine.js` drawing, `characters.js` people and creatures, `world.js` house and shelter, `city.js` bridge, city and Floor -2, `district.js` town hall, hospital and Floor -3, `harbour.js` harbour, island, the Root and Floor -4, `places.js` camp, field and street details, `flash.js` memories and endings, `game.js` rules and fighting.
+`lang.js` language, `engine.js` drawing, `characters.js` people and creatures, `world.js` house and shelter, `city.js` bridge, city and Floor -2, `district.js` town hall, hospital and Floor -3, `harbour.js` harbour, island, the Root and Floor -4, `places.js` camp, field and street details, `details.js` small props and leafy trees, `flash.js` memories and endings, `game.js` rules and fighting.
 
 All rights reserved © 2026 Kerem (@Somethinglikeu-hub)

@@ -151,7 +151,7 @@ function makeCity() {
   loot('street_ammo', 1.4, -.9, 'Polis aracını ara', { ammo: 5 }, '+5 mermi', { r: 1.7 }); loot('st_food', -21, -.2, 'Bagajı aç', { berry: 2, scrap: 2 }, '+2 yemek, +2 hurda', { r: 1.7 }); loot('dump', 7.6, -4.2, 'Çöpü karıştır', { scrap: 3 }, '+3 hurda'); loot('st_bot', 12.6, 1.3, 'Arabaya bak', { bottle: 1, ammo: 3 }, '+1 matara, +3 mermi', { r: 1.7 });
   w.things.push({ type: 'back', x: -29.6, z: .6, r: 2, label: 'Köprüden kırsala dön', hold: 0 }, { type: 'barrier', x: 26, z: 1.2, r: 1.8, label: 'Barikata bak', hold: 0 });
   // [x, z, kind, playing dead]
-  w.spawns = [[-14, 1.5, 0], [-3, 4.4, 0], [6.5, .5, 1], [16.5, 4.6, 0], [24, 3, 0, 1], [-17.4, -9.5, 0, 1], [-4.4, -8.8, 0, 1], [3.2, -9.4, 0], [15.6, -12.4, 2], [-20.8, -9.4, 0]];
+  w.spawns = [[-14, 1.5, 0], [-3, 4.4, 0], [6.5, .5, 1], [16.5, 4.6, 0], [24, 3, 0, 1], [-17.4, -9.5, 0, 1], [-4.4, -8.8, 0, 1], [3.2, -9.4, 0], [15.6, -12.4, 2], [-20.8, -9.4, 0], [1, -2.4, 7], [-20, 2.5, 0], [-8.5, 3, 1], [11.5, 3, 0], [21, -1, 0], [25, .8, 7]];
   w.solids.push({ x0: 6, x1: 7.7, z0: -9.9, z1: -7.2 });
   w.puffs = new Puffs(S);
   return w;

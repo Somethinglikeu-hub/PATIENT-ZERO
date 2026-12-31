@@ -226,12 +226,12 @@ function makeRural() {
   const gr = new THREE.Mesh(new THREE.PlaneGeometry(64, 64), new THREE.MeshToonMaterial({ map: groundTexture(r), gradientMap: toonRamp })); gr.rotation.x = -Math.PI / 2; gr.receiveShadow = true; S.add(far, gr);
   makeHouse(w, r); makeBunkerDoor(w, r); makeWreck(w, r);
   // pines
-  const protos = [7.2, 8.6, 6.2, 9.6].map(h => pineProto(r, h)), near = (x, z, p, d) => Math.hypot(x - p[0], z - p[1]) < d;
+  const ro = rng(77), oaks = [['#6f8a45', '#7f9a4c', '#5f7a3c'], ['#c08a35', '#a9762c', '#cf9c43'], ['#8a9a4a', '#a59a45', '#74883f']].map((c, i) => oakProto(ro, 5.4 + i * .5, c)); const protos = [7.2, 8.6, 6.2, 9.6].map(h => pineProto(r, h)), near = (x, z, p, d) => Math.hypot(x - p[0], z - p[1]) < d;
   const road = [[-28, 16.5], [-20, 15], [-16, 13], [-12, 10.5], [-8.5, 8.6], [-5, 7], [-1, 6], [3, 5.2], [7, 4.2], [10, 3], [13, 1], [15, -1], [17, -4], [18, -7], [10, 5.8], [14, 7.2], [18, 8.1], [21, 8.3]];
   const keep = [[-8.5, -1.5, 3.4], [-9, 2], [-13, 5], [6, 9], [11, 8], [-5, 14], [-20, -4], [3, 15], [-7, -9], [9, -4], [12, 14], [-12, -4], [8, 17], [-22, 5], [12.4, -3.5], [-9.5, -13]]; // things to pick up stay reachable
   const free = (x, z, m = 2.6) => !keep.some(p => near(x, z, p, p[2] || 2.4)) && !near(x, z, [RURAL.house[0] + 1, RURAL.house[1] - 2], 8.8) && !near(x, z, [RURAL.house[0] + 5, RURAL.house[1] + 7], 8.5) && !near(x, z, [RURAL.bunker[0], RURAL.bunker[1] - 3], 11.5) && !near(x, z, [RURAL.bunker[0] + 3, RURAL.bunker[1] + 7], 8) && !near(x, z, RURAL.wreck, 5.5) && !road.some(p => near(x, z, p, m));
   const tree = (x, z, deco) => {
-    const p = protos[r() * 4 | 0], g = new THREE.Group(), s = .82 + r() * .4; g.add(p.trunk.clone()); const lf = p.leaf.clone(); g.add(lf); g.position.set(x, 0, z); g.rotation.set((r() - .5) * .06, r() * 6, (r() - .5) * .06); g.scale.setScalar(s); S.add(g);
+    const i0 = r() * 4 | 0, nt = w.trees.length, p = nt % 4 === 2 ? oaks[(nt >> 2) % 3] : protos[i0], g = new THREE.Group(), s = .82 + r() * .4; g.add(p.trunk.clone()); const lf = p.leaf.clone(); g.add(lf); g.position.set(x, 0, z); g.rotation.set((r() - .5) * .06, r() * 6, (r() - .5) * .06); g.scale.setScalar(s); S.add(g);
     const t = { g, lf, x, z, h: p.h * s, k: 1, deco }; w.trees.push(t); if (!deco) { t.solid = { x, z, r: .42 }; w.solids.push(t.solid); w.things.push({ type: 'tree', x, z, r: 1.7, hp: 3, tree: t, label: 'Ağacı kes', hold: .55 }); }
   };
   for (let i = 0, n = 0; i < 900 && n < 38; i++) { const a = r() * TAU, d = 6 + r() * 20, x = Math.cos(a) * d, z = Math.sin(a) * d; if (free(x, z) && !w.trees.some(t => near(x, z, [t.x, t.z], 2.7))) { tree(x, z); n++; } }
