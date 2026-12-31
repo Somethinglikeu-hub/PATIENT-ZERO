@@ -88,7 +88,7 @@ body.t #touch{display:block}body.t.menu #touch{display:none}
 #day{pointer-events:auto;cursor:pointer}#bars .sta.no{animation:shk .3s}@keyframes shk{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}#mind{position:absolute;display:none;transform:translate(-50%,-100%);font:700 27px/1.05 "Amatic SC",sans-serif;color:#ffe2b0;text-shadow:0 0 7px #000,0 0 3px #000,0 2px 0 #000;max-width:300px;text-align:center;pointer-events:none}#vit.beast #hum,#vit.beast #humN{color:#c23a1c}#vit.beast .r1{stroke:#e0561c!important}#vit.beast #rage{display:none}
 #mb{position:absolute;right:18px;top:130px;pointer-events:auto;background:var(--paper);border:2.5px solid var(--ink);font-size:15px;padding:2px 10px;min-height:32px}#title #lang{width:auto;align-self:flex-start;min-height:36px;padding:2px 14px;font-size:18px;margin-top:10px}html:not(.ready) #title{visibility:hidden}#title .tip{display:none}body.t #title .tip{display:block;font-size:17px;margin:12px 0 0}body.t #title .keys,body.t #ask kbd{display:none}body.t #ask{padding-left:12px}#touch button.hot{background:var(--amber)}#touch button:active{transform:scale(.93);background:#f7d79a}
 #panel.wide{width:min(980px,94vw);max-width:94vw}#map{position:relative;width:min(100%,92vh);margin:0 auto;border:2.5px solid var(--ink);background:#e4e6d6;overflow:hidden}#map img{display:block;width:100%;filter:sepia(.35) contrast(1.12)}#map span{position:absolute;transform:translate(-50%,-50%);font:700 clamp(17px,2.3vw,27px)/1 "Amatic SC",sans-serif;background:#efe7cfd9;padding:1px 7px 2px;white-space:nowrap;border:1.5px solid var(--ink)}#map span.q{opacity:.7}#map span.goal{width:20px;height:20px;padding:0;border:3px solid #c23a2c;border-radius:50%;background:none;animation:low .8s steps(2,jump-none) infinite}#map .me{position:absolute;width:0;height:0;border:9px solid transparent;border-left:19px solid #c23a2c;border-right:0;filter:drop-shadow(0 0 1.5px #000)}.route{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}.route b{padding:1px 10px;border:2px solid var(--ink)}.route .on{background:var(--ink);color:var(--paper)}.route .no{opacity:.45}.fl p{margin:3px 0;padding:4px 10px;border:2px solid var(--ink)}.fl .on{background:var(--ink);color:var(--paper)}
-#film{position:fixed;inset:0;display:none;pointer-events:none;color:#f6ecd2}#film::before,#film::after{content:'';position:absolute;left:0;right:0;height:12%;background:#0d0b09}#film::before{top:0}#film::after{bottom:0}#film p{position:absolute;left:5%;right:5%;bottom:14.5%;margin:0;text-align:center;font:700 clamp(30px,4.6vw,50px)/1.05 "Amatic SC","Arial Narrow",sans-serif;text-shadow:0 0 8px #000,0 2px 2px #000}#film small{position:absolute;right:20px;bottom:4%;z-index:1;font-size:14px;opacity:.7}body.film #film{display:block}body.film #hud,body.film #touch{display:none}
+#film{position:fixed;inset:0;display:none;pointer-events:none;color:#f6ecd2}#film::before,#film::after{content:'';position:absolute;left:0;right:0;height:12%;background:#0d0b09}#film::before{top:0}#film::after{bottom:0}#film p{position:absolute;left:5%;right:5%;bottom:14.5%;margin:0;text-align:center;font:700 clamp(30px,4.6vw,50px)/1.05 "Amatic SC","Arial Narrow",sans-serif;text-shadow:0 0 8px #000,0 2px 2px #000}#film small{position:absolute;right:20px;bottom:4%;z-index:1;font-size:14px;opacity:.7}#credit{position:fixed;right:14px;bottom:8px;font-size:12px;color:var(--paper);opacity:.75;text-shadow:0 1px 2px #000;display:none;z-index:3}body.menu #credit{display:block}body.film #film{display:block}body.film #hud,body.film #touch{display:none}
 #chain{position:absolute;right:26px;top:38%;display:none;font:700 38px/1 "Amatic SC",sans-serif;color:var(--paper);text-shadow:0 0 5px #000,0 2px 0 #000;transform-origin:right}#chain b{font-size:74px;color:#f2c23c}
 #boss{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(440px,70vw);display:none;text-align:center;font:700 34px/1 "Amatic SC",sans-serif;color:var(--paper);text-shadow:0 0 6px #000,0 2px 0 #000}#boss u{height:14px;border-color:var(--paper)!important;margin-top:3px}#boss b{background:linear-gradient(#e0603a 50%,#a83426 50%)}
 #gun{pointer-events:auto}#gun.bio b,#gun.bio em{color:#b8f07a}
@@ -133,11 +133,13 @@ body.t #touch{display:block}body.t.menu #touch{display:none}
   <p class="tip cap">Soldaki çubukla yürü, sonuna itince koş. Telefonu yan tutarsan daha geniş görürsün.</p>
   <div class="keys cap">WASD yürü, Shift koş, Space yuvarlan. Sol tık çift vuruş, basılı tut güçlü vuruş (iki vuruştan sonra döner), sağ tık tekme (tabanca bulunca nişan, tekme F). Nişan C ile de açılır, ateş sol tık. E etkileşim, T doldur, G biyo mermi, L fener, J hatıralar, X molotof, B not bırak, Q / R kamera, tekerlek zum, V girdap, H arayüzü gizle, M ses.</div>
 </div>
+<small id="credit">Seslendirme ve ses efektleri: ElevenLabs (elevenlabs.io)</small>
 <div class="panel cap" id="panel"></div>
 <div id="film"><p></p><small>Geçmek için bir tuşa bas</small></div>
 <div id="fade"></div>
 <script src="lang.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="ses.js"></script>
 <script src="engine.js"></script>
 <script src="characters.js"></script>
 <script src="world.js"></script>
@@ -147,6 +149,7 @@ body.t #touch{display:block}body.t.menu #touch{display:none}
 <script src="details.js"></script>
 <script src="flash.js"></script>
 <script src="district.js"></script>
+<script src="intro.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
