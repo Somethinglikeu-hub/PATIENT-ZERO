@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Damdan Dama</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1a0f0c;overflow:hidden;color:#fff4e2;font:500 17px/1.45 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ui{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 10px #2007}
+#menu{position:absolute;inset:0;padding:7vh 6vw;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;pointer-events:auto;transition:opacity .5s;background:linear-gradient(90deg,#1c0c0ab0,#1c0c0a00 52%)}
+#menu.off{opacity:0;pointer-events:none}
+h1{font:800 clamp(54px,11.5vw,188px)/.82 "Bahnschrift","Arial Narrow","Segoe UI",sans-serif;font-stretch:75%;letter-spacing:-.02em;margin:0;text-transform:uppercase}
+h1 span{display:block}h1 span+span{color:#ffb454}
+#sub{margin:22px 0 0;font-size:21px;max-width:30em}
+#go{font-size:26px;font-weight:700;margin:0 0 20px}
+#keys{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:16px;margin:0}
+#keys b{display:inline-block;min-width:30px;text-align:center;padding:1px 9px;margin-right:7px;border:1.5px solid #fff4e299;border-radius:6px;font-weight:600}
+#hint{margin:16px 0 0;font-size:15px;max-width:44em}
+#hud{position:absolute;inset:0;opacity:0;transition:opacity .4s}#hud.on{opacity:1}
+#dist{position:absolute;left:38px;top:26px;font:800 62px/1 "Bahnschrift","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+#dist small{font-size:26px;font-weight:600;margin-left:5px}
+#best{position:absolute;left:41px;top:92px;font-size:16px}
+#right{position:absolute;right:38px;top:28px;text-align:right}
+#gold{font:700 34px/1 "Bahnschrift","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#ffd06a}
+#gold::before{content:"";display:inline-block;width:23px;height:23px;border-radius:50%;margin-right:10px;vertical-align:-2px;background:radial-gradient(circle at 38% 34%,#fff0b0,#f5b43a 45%,#b8720f);box-shadow:inset 0 0 0 3px #a5640c88}
+#eyes{display:flex;justify-content:flex-end;gap:7px;margin-top:13px;height:30px}
+#eyes i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,#0a1020 0 17%,#58b7ee 18% 34%,#fff 35% 56%,#123cae 57%);box-shadow:0 2px 8px #0006}
+#flow{position:absolute;left:50%;bottom:44px;width:250px;margin-left:-125px;text-align:center}
+#mult{font:800 42px/1 "Bahnschrift","Segoe UI",sans-serif;color:#ffd06a}
+#bar{height:5px;margin-top:8px;border-radius:3px;background:#fff3;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#ffd06a}
+#pop{position:absolute;left:0;right:0;top:21%;text-align:center;font:700 30px/1.2 "Bahnschrift","Segoe UI",sans-serif;opacity:0}
+#over{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#180a0a88;pointer-events:auto;cursor:pointer;text-align:center}
+#over.on{display:flex}#over strong{font:800 clamp(70px,13vw,180px)/.9 "Bahnschrift","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+#over p{margin:0;font-size:21px}#over .k{margin-top:26px;font-weight:700;font-size:24px;color:#ffc56a}
+#pause{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#180a0a88;font-size:34px;font-weight:700}#pause.on{display:flex}
+#err{position:absolute;left:20px;bottom:16px;color:#ffb3a0;font:14px Consolas,monospace;white-space:pre-wrap;text-shadow:none}
+@media(max-width:800px){#dist{font-size:42px;left:18px;top:16px}#best{left:20px;top:62px}#right{right:18px;top:18px}#keys{font-size:14px;gap:6px 14px}}
+</style>
+<script>addEventListener('error',e=>{const o=document.getElementById('err');if(o)o.textContent+=(e.message||'A file did not load. The game needs an internet connection for its 3D library.')+' '+((e.filename||'').split('/').pop())+':'+(e.lineno||'')+'\n'},true)</script>
+</head><body>
+<div id="ui">
+ <div id="hud"><div id="dist">0<small>m</small></div><div id="best"></div>
+  <div id="right"><div id="gold">0</div><div id="eyes"></div></div>
+  <div id="flow"><div id="mult"></div><div id="bar"><i></i></div></div><div id="pop"></div></div>
+ <div id="menu"><div><h1><span>Damdan</span><span>Dama</span></h1><p id="sub">Roof to roof across Istanbul, for as long as you can stay up there.</p></div>
+  <div><p id="go">Loading the city</p>
+  <p id="keys"><span><b>A</b><b>D</b>steer</span><span><b>Space</b>jump, hold for height</span><span><b>S</b>slide, or roll out of a fall</span><span><b>Q</b>quality</span><span><b>M</b>sound</span><span><b>Esc</b>pause</span></p>
+  <p id="hint"></p></div></div>
+ <div id="over"><strong id="odist"></strong><p id="oline"></p><p id="obest"></p><p class="k">Space to run again</p></div>
+ <div id="pause">Paused. Press any key</div>
+ <div id="err"></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+window.T=THREE;
+for(const f of ['core','art','hero','world','post','sound','main'])await new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+'.js';s.onload=ok;s.onerror=no;document.body.append(s)});
+</script></body></html>
