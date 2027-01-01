@@ -81,7 +81,10 @@ function makeCharMaterial() {
       float co=(cu.x+cu.y)*15., fw=fwidth(co), sh=1.-smoothstep(.10,.17,lit);
       outgoingLight*=1.-sh*.42*(1.-smoothstep(.16,.5,fw))*smoothstep(.30-fw,.30+fw,abs(fract(co)-.5));
       float gl=pow(max(dot(normal,normalize(vec3(-.35,.8,.5))),0.),26.); outgoingLight+=wet*smoothstep(.42,.55,gl)*vec3(.34,.30,.26)*(.3+lit);
-      float rm=1.-abs(dot(normal,normalize(vViewPosition))); outgoingLight+=diffuseColor.rgb*smoothstep(.55,.68,rm)*smoothstep(-.1,.35,normal.y-normal.x*.6)*.55*(.25+lit);
+      // A thin cool ink edge preserves the silhouette in deep shade.
+      float rm=1.-abs(dot(normal,normalize(vViewPosition)));
+      float edge=smoothstep(.34,.69,rm)*smoothstep(-.35,.38,normal.y-.6*normal.x);
+      outgoingLight+=(vec3(.115,.171,.20)*edge + .21*diffuseColor.rgb)*(1.-smoothstep(.12,.60,lit)); outgoingLight+=diffuseColor.rgb*smoothstep(.55,.68,rm)*smoothstep(-.1,.35,normal.y-normal.x*.6)*.55*(.25+lit);
       gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
   };
   charMat = m;
@@ -127,7 +130,7 @@ function makeHero(o = {}) {
   b.rbox(.105, .15, .07, .022, 'hard', lea, [.205, -.02, .035], [0, 1.35, .04]).rbox(.112, .07, .08, .018, 'hard', '#6a4030', [.21, .035, .037], [0, 1.35, .04]).sph(.011, 'hard', brass, [.248, .005, .045]);
   b.add(loft([[-.09, .035, .028], [-.075, .062, .036], [.03, .062, .036], [.05, .035, .025], [.075, .018, .018]], { seg: 12 }), 'hard', '#6d7d6c', [-.165, -.01, -.1], [.1, -.6, 0]).ring(.05, .014, 'cloth', '#b59a68', [.1, -.03, -.178], [.12, .2, 0]).ring(.043, .013, 'cloth', '#a58a58', [.105, -.045, -.192], [.12, .2, .3]);
   }
-  if (main || o.lab) b.add(loft([[-.1, .198, .162], [-.02, .19, .152], [.05, .185, .146], [.085, .184, .144]], { seg: 30, sub: 3, open: true, mod: (a, t) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < .85 ? .5 : 1 + .015 * Math.sin(a * 7) }), 'cloth', (x, y) => mixHex(o.coatD || (o.lab ? '#c3c6b8' : '#232b32'), o.coat || (o.lab ? '#e9e8dc' : '#3d4852'), .5 + y * 2)); if (main) b.rbox(.07, .17, .06, .02, 'hard', '#5e3a28', [-.25, -.2, .01], [0, -1.4, -.12]).box(.03, .05, .04, 'hard', '#23282a', [-.236, -.1, .01], [0, -1.4, 0]);
+  if (main || o.lab) b.add(loft([[-.1, .198, .162], [-.02, .19, .152], [.05, .185, .146], [.085, .184, .144]], { seg: 30, sub: 3, open: true, mod: (a, t) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < .85 ? .5 : 1 + .015 * Math.sin(a * 7) }), 'cloth', (x, y) => mixHex(o.coatD || (o.lab ? '#c3c6b8' : '#232b32'), o.coat || (o.lab ? '#e9e8dc' : '#415770'), .5 + y * 2)); if (main) b.rbox(.07, .17, .06, .02, 'hard', '#5e3a28', [-.25, -.2, .01], [0, -1.4, -.12]).box(.03, .05, .04, 'hard', '#23282a', [-.236, -.1, .01], [0, -1.4, 0]);
   R.hips.add(b.mesh());
 
   /* torso: shirt */
@@ -151,7 +154,7 @@ function makeHero(o = {}) {
   b.add(loft([[-.19, .066, .066], [-.18, .073, .073], [.18, .073, .073], [.19, .066, .066]], { seg: 14, sub: 1, mod: fold(20, .03) }), 'cloth', '#8a5238', [0, .535, -.215], [0, 0, Math.PI / 2]).ring(.05, .012, 'cloth', '#5e3524', [.192, .535, -.215], [0, Math.PI / 2, 0]).ring(.026, .012, 'cloth', '#5e3524', [.192, .535, -.215], [0, Math.PI / 2, 0]);
   for (const s of [-1, 1]) b.ring(.078, .011, 'hard', leaD, [s * .1, .535, -.215], [0, Math.PI / 2, 0]); b.at(0, 0, 0); }
   if (main || o.lab) { // long coat: open at the front, collar up
-    const ct = o.coat || (o.lab ? '#e9e8dc' : '#3d4852'), cD = o.coatD || (o.lab ? '#c3c6b8' : '#232b32'), open = (a, t) => { const q = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); return (q < .62 - t * .12 ? .64 : 1) * (1 + .02 * Math.sin(a * 5 + t * 9)); };
+    const ct = o.coat || (o.lab ? '#e9e8dc' : '#415770'), cD = o.coatD || (o.lab ? '#c3c6b8' : '#232b32'), open = (a, t) => { const q = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); return (q < .62 - t * .12 ? .64 : 1) * (1 + .02 * Math.sin(a * 5 + t * 9)); };
     b.add(loft([[-.02, .182, .142], [.09, .186, .144], [.2, .206, .154, 0, .006], [.32, .23, .162, 0, .006], [.42, .228, .15, 0, -.004], [.485, .176, .124, 0, -.012], [.52, .118, .1, 0, -.016]], { seg: 34, sub: 4, mod: open }), 'cloth', (x, y, z) => mixHex(cD, ct, .45 + y));
     for (const s of [-1, 1]) b.add(taper([[s * .118, .02, .128], [s * .112, .2, .152], [s * .122, .36, .148], [s * .1, .49, .085]], [.012, .015, .02, .02], 12, 6), 'cloth', cD).add(patch(s > 0 ? [[.062, .535], [.15, .5], [.142, .37], [.092, .34]] : [[-.062, .535], [-.092, .34], [-.142, .37], [-.15, .5]], (x, y) => zAt(x, y) + .03, .013), 'cloth', o.lab ? lap : '#4d5a64');
     if (main) for (const s of [-1, 1]) b.rbox(.1, .018, .062, .008, 'cloth', '#56646f', [s * .165, .486, -.012], [0, 0, s * -.42]).sph(.009, 'hard', brass, [s * .135, .507, .0]).add(taper([[s * .2, .44, -.08], [s * .216, .36, -.05], [s * .214, .24, -.02], [s * .188, .1, -.02]], [.004, .006, .006, .004], 10, 4), 'cloth', cD);
@@ -174,6 +177,11 @@ function makeHero(o = {}) {
     b.add(sculpt(.017, .032, .025, [[s, 0, .3, .45, -.4], [s * .3, -.8, .3, .4, .1]], 14, 11), 'skin', skD, [s * .1, .115, -.006], [0, s * -.35, s * -.08]);
   }
   if (o.npc) { b.add(taper([[-.021, .046, .118], [0, .042, .123], [.021, .046, .118]], [.003, .007, .003], 5, 5), 'skin', '#a8604f'); for (let i = 0; i < 9; i++) { const a = 1.75 + i * .35; b.add(taper([[Math.sin(a) * .1, .2, Math.cos(a) * .11 - .02], [Math.sin(a) * .13, .08, Math.cos(a) * .13 - .02], [Math.sin(a) * .11, -.05 - (i % 2) * .02, Math.cos(a) * .12 - .02]], [.024, .028, .004], 8, 5), 'hair', hair); } } else {
+  // Thin angular cheek scar and a catchlight, visible in the in-game portrait.
+  if (main) {
+    b.add(taper([[.042,.099,.098],[.05,.088,.095],[.065,.078,.084],[.069,.07,.079]],[.0008,.0026,.0016,.0005],6,5),'skin','#963b30');
+    for(const s of [-1,1]) b.sph(.0021,'hard','#fffadc',[s*.041-.003,.123,.104]);
+  }
   // a short beard: painted stubble (see skin above) and a thin row of hair along the jaw, chin and lip
   for (let i = 0; i < 25; i++) { const a = (i / 24 - .5) * 2.75, c = Math.cos(a), q = Math.sin(a), y = .012 + (1 - c) * .062, k = .0062 + .0022 * c; b.add(taper([[q * .0905, y + .024, .012 + c * .0905], [q * .0895, y + .006, .017 + c * .092], [q * .078, y - .013 - r() * .005, .017 + c * .08]], [k * .5, k, .0008], 6, 5), 'hair', i % 3 ? beard : '#5a3a2a'); }
   for (let i = 0; i < 7; i++) { const x = (i - 3) * .0075; b.add(taper([[x, .03, .1185 - Math.abs(x) * .3], [x * .95, .012, .117 - Math.abs(x) * .3], [x * .7, -.012 - r() * .005, .098]], [.003, .0066, .0008], 6, 5), 'hair', i % 2 ? beard : '#5a3a2a'); }
@@ -223,12 +231,20 @@ function makeHero(o = {}) {
     b.ring(.062, .008, 'hard', leaD, [0, -.21, 0]); S.add(b.mesh()); R[s > 0 ? 'lL' : 'lR'] = L; R[s > 0 ? 'sL' : 'sR'] = S;
   }
 
-  R.tails = []; if (main || o.lab) { const ct = o.coat || (o.lab ? '#e9e8dc' : '#3d4852'), cD = o.coatD || (o.lab ? '#c3c6b8' : '#1d242a'); for (let i = 0; i < 7; i++) { const a = .85 + i * (TAU - 1.7) / 6, g = limb(R.hips, Math.sin(a) * .184, .05, Math.cos(a) * .144); g.rotation.y = a; const q = new Body(), W = .1, H = o.lab ? .5 : .56, v = [], ix = [], N = 8, M = 8; for (let y = 0; y <= N; y++) for (let x = 0; x <= M; x++) { const t = y / N, u = x / M - .5, X = u * W * 2.15 * (1 + t * .62), R0 = .19 + t * .12; v.push(X, -H * t + (y === N && !o.lab ? Math.sin(x * 2.1 + i) * .014 : 0), .012 + t * t * .05 - (R0 - Math.sqrt(Math.max(.0001, R0 * R0 - X * X))) + (i % 2 ? .007 : 0) + Math.sin(u * 9 + i * 1.7) * .012 * t); } for (let y = 0; y < N; y++) for (let x = 0; x < M; x++) { const p = y * (M + 1) + x; ix.push(p, p + M + 1, p + 1, p + 1, p + M + 1, p + M + 2); } const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3)); cg.setIndex(ix); cg.computeVertexNormals(); q.add(cg, 'cloth', (x, y) => y < -H + .05 ? mixHex(cD, '#0f1418', o.lab ? 0 : .35) : mixHex(ct, cD, -y * 1.3)); g.add(q.mesh()); R.tails.push({ g, a, k: 1 }); } if (main) for (const s of [-1, 1]) { const g = limb(R.torso, s * .04 - .03, .55, -.12), q = new Body(); q.add(rag(.1, s > 0 ? .42 : .32, rng(40 + s), -.12), 'cloth', (x, y) => mixHex('#b63a2c', '#5e1713', -y * 1.7)); g.add(q.mesh()); R.tails.push({ g, a: Math.PI, k: 1.7, sc: 1 }); } }
+  R.tails = []; if (main || o.lab) { const ct = o.coat || (o.lab ? '#e9e8dc' : '#415770'), cD = o.coatD || (o.lab ? '#c3c6b8' : '#1d242a'); for (let i = 0; i < 7; i++) { const a = .85 + i * (TAU - 1.7) / 6, g = limb(R.hips, Math.sin(a) * .184, .05, Math.cos(a) * .144); g.rotation.y = a; const q = new Body(), W = .1, H = o.lab ? .5 : .56, v = [], ix = [], N = 8, M = 8; for (let y = 0; y <= N; y++) for (let x = 0; x <= M; x++) { const t = y / N, u = x / M - .5, X = u * W * 2.15 * (1 + t * .62), R0 = .19 + t * .12; v.push(X, -H * t + (y === N && !o.lab ? Math.sin(x * 2.1 + i) * .014 : 0), .012 + t * t * .05 - (R0 - Math.sqrt(Math.max(.0001, R0 * R0 - X * X))) + (i % 2 ? .007 : 0) + Math.sin(u * 9 + i * 1.7) * .012 * t); } for (let y = 0; y < N; y++) for (let x = 0; x < M; x++) { const p = y * (M + 1) + x; ix.push(p, p + M + 1, p + 1, p + 1, p + M + 1, p + M + 2); } const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3)); cg.setIndex(ix); cg.computeVertexNormals(); q.add(cg, 'cloth', (x, y) => y < -H + .05 ? mixHex(cD, '#0f1418', o.lab ? 0 : .35) : mixHex(ct, cD, -y * 1.3)); g.add(q.mesh()); R.tails.push({ g, a, k: 1 }); } if (main) for (const s of [-1, 1]) { const g = limb(R.torso, s * .04 - .03, .55, -.12), q = new Body(); q.add(rag(.1, s > 0 ? .42 : .32, rng(40 + s), -.12), 'cloth', (x, y) => mixHex('#e84029', '#922319', -y * 1.7)); g.add(q.mesh()); R.tails.push({ g, a: Math.PI, k: 1.7, sc: 1 }); } }
   /* machete */
   R.weapon = limb(R.fR, .01, -.325, .006); b = new Body(); const bl = new THREE.Shape(); bl.moveTo(-.022, 0); bl.lineTo(-.024, .3); bl.quadraticCurveTo(-.03, .46, .012, .56); bl.quadraticCurveTo(.052, .5, .046, .36); bl.lineTo(.024, .02); bl.closePath();
   const bg = new THREE.ExtrudeGeometry(bl, { depth: .008, bevelEnabled: true, bevelThickness: .003, bevelSize: .006, bevelSegments: 1, curveSegments: 6 }); bg.translate(0, 0, -.004); bg.rotateX(Math.PI / 2); bg.rotateZ(Math.PI / 2);
   b.add(bg, 'hard', (x, y, z) => y < -.014 ? '#f4f6f0' : z > .42 && y > .0 ? '#a08d80' : '#aeb7b4', [0, 0, .075]).add(taper([[0, .004, -.075], [0, 0, 0], [0, 0, .075]], [.021, .0165, .019], 6, 8), 'cloth', '#4a2c20').box(.03, .06, .014, 'hard', brass, [0, 0, .078]).sph(.02, 'hard', brass, [0, .004, -.082]);
   R.blade = b.mesh(); R.weapon.add(R.blade); if (o.npc || o.lab) R.blade.visible = false; if (!o.npc) R.head.scale.setScalar(.93); R.gun = limb(R.fR, .008, -.32, .008); b = new Body(); b.rbox(.034, .235, .046, .008, 'hard', '#2c3235', [0, -.075, .03]).rbox(.03, .2, .03, .006, 'hard', '#454e52', [0, -.07, -.004]).rbox(.034, .046, .125, .01, 'hard', '#5b3a28', [0, .008, -.045], [.18, 0, 0]).box(.008, .05, .035, 'hard', '#23282a', [0, -.05, -.03]).box(.008, .014, .014, 'hard', '#efe7cf', [0, -.185, .058]); R.gun.add(b.mesh()); R.gun.visible = false; R.tip = limb(R.weapon, 0, -.01, .62); R.mid = limb(R.weapon, 0, 0, .16); if (bst) { R.tip = limb(R.fR, .04, -.58, .04); R.mid = limb(R.fR, 0, -.3, 0); }
+  // what the infection adds: veins climb from the sick arm over the neck and face, then the arm starts to grow bone
+  if (main && !bst) {
+    const vm = new THREE.MeshBasicMaterial({ color: new THREE.Color('#5c1020').convertSRGBToLinear() }), vein = (J, L) => { const q = new Builder(); for (const [p, k] of L) q.add(taper(p.map(v => [v[0] * 1.085, v[1], v[2] * 1.06]), p.map((_, i) => k * 1.5 * (1 - i / p.length * .75)), p.length * 4, 5), 'glow', '#ffffff'); const m = q.done(false).children[0]; m.material = vm; m.visible = false; J.add(m); return m; };
+    const spur = L => { const q = new Body(); for (const [y, a, l] of L) q.add(taper([[Math.sin(a) * .03, y, Math.cos(a) * .03], [Math.sin(a) * (.05 + l * .5), y + .012, Math.cos(a) * (.05 + l * .5)], [Math.sin(a) * (.05 + l), y + .05, Math.cos(a) * (.05 + l)]], [.014, .009, .0008], 6, 5), 'hard', '#d8c8a4'); const m = q.mesh(); m.visible = false; m.userData.grow = 1; R.fL.add(m); return m; };
+    R.rot = [[vein(R.head, [[[[.05, -.03, .05], [.066, .012, .058], [.073, .05, .056], [.071, .085, .066]], .0042], [[[.066, .012, .058], [.06, .036, .078], [.056, .06, .089]], .0032]])],
+      [vein(R.head, [[[[.071, .085, .066], [.07, .125, .07], [.062, .158, .074]], .0038], [[[.056, .06, .089], [.045, .084, .1], [.034, .1, .105]], .003], [[[.073, .05, .056], [.079, .075, .03], [.08, .11, .012]], .0034]]), spur([[-.1, 1.2, .07], [-.17, 1.9, .085]])],
+      [vein(R.head, [[[[.034, .1, .105], [.022, .075, .109], [.02, .05, .106]], .003], [[[.062, .158, .074], [.04, .176, .086], [.01, .168, .096]], .0032], [[[-.05, -.03, .05], [-.064, .02, .06], [-.066, .07, .07], [-.05, .09, .095]], .0036]]), spur([[-.05, .7, .09], [-.13, 2.5, .1], [-.21, 1.4, .08], [-.06, 2.1, .07]])]];
+  }
   R.joints = [R.hips, R.torso, R.head, R.aL, R.aR, R.fL, R.fR, R.lL, R.lR, R.sL, R.sR, R.weapon]; return R;
 }
 
@@ -242,9 +258,11 @@ const KIND = [
   { name: 'Evre 3 tükürücü', hp: 4.2, sp: [2.0, 2.4], r: .42, sk: ['#7f8a58', '#73804f'], dk: '#36401f', claw: '#4b4a22', eye: '#d8ff7a', scale: 1.08, lean: .5, core: ['#e8ff8a', '#7ab52e'] },
   { name: 'Bekçi', hp: 42, sp: [2.0, 2.0], r: .95, sk: ['#6b4650'], dk: '#24141c', claw: '#1a1214', eye: '#ff6a3a', scale: 1.78, lean: .5 },
   { name: 'Boğulmuş', hp: 4.4, sp: [1.7, 2.3], r: .4, sk: ['#7fa09a', '#6f938f'], dk: '#2c4a4c', claw: '#3d5548', eye: '#e8fff4', scale: 1.1, lean: .7 },
-  { name: 'Kök', hp: 36, sp: [0, 0], r: .85, sk: ['#8f3040'], dk: '#4a1420', claw: '#4a1420', eye: '#ff8a4a', scale: 1, lean: 0 },
+  { name: 'Kök', hp: 29, sp: [0, 0], r: .85, sk: ['#8f3040'], dk: '#4a1420', claw: '#4a1420', eye: '#ff8a4a', scale: 1, lean: 0 },
   { name: 'Kalkanlı', hp: 6, sp: [1.7, 2.1], r: .46, sk: ['#84867c'], dk: '#3f4441', claw: '#5a432c', eye: '#ffb45a', scale: 1.14, lean: .3 },
-  { name: 'Avcı', hp: 4.6, sp: [2.7, 3.2], r: .36, sk: ['#46505a'], dk: '#2c343c', claw: '#2c343c', eye: '#e0472c', scale: 1, lean: 0 }
+  { name: 'Avcı', hp: 4.6, sp: [2.7, 3.2], r: .36, sk: ['#46505a'], dk: '#2c343c', claw: '#2c343c', eye: '#e0472c', scale: 1, lean: 0 },
+  { name: 'Korkuluk', hp: 26, sp: [6, 6], r: .5, sk: ['#c9b07a'], dk: '#4b3a28', claw: '#4b3a28', eye: '#ffb04a', scale: 1.5, lean: 0 },
+  { name: 'Dalgıç', hp: 44, sp: [2.4, 2.4], r: .8, sk: ['#8a7a52'], dk: '#4b4230', claw: '#4b4230', eye: '#8fe8ff', scale: 1.7, lean: 0 }
 ];
 /* who they were: eight townspeople, so a crowd is not one man copied eight times */
 const FOLK = [

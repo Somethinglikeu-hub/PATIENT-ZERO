@@ -1,21 +1,6 @@
 // PATIENT ZERO demo: the other way to live. Skill trees, the Drovanian hunters, and how it ends for a creature.
 'use strict';
-/* ---- two trees of four. Level one costs a point, level two costs two. need: any one of these opens it ---- */
-const SKILLS = {
-  h: { name: 'İnsan', list: [
-    { id: 'golge', n: 'Gölge Adım', at: 0, d: ['Kıl payı kaçınca etrafındaki herkesi biçersin.', 'Biçtiğin her düşman 6 can verir.'], ic: '<path d="M4 20c4-1 5-5 4-9M10 21c4-3 5-8 3-13M16 20c3-4 3-9 1-15"/><path d="M3 9l18-5" stroke-width="2.6"/>' },
-    { id: 'bilardo', n: 'Bilardo', at: 1, need: ['golge'], d: ['Havada tekmelediğin yaratık duvardan seker, bir hedefe daha uçar.', 'Son çarptığı yerde patlar.'], ic: '<circle cx="6" cy="17" r="3.4"/><path d="M9 14l9-9M18 5l1 7M18 5l-7 1"/><path d="M21 3v18"/>' },
-    { id: 'tuzak', n: 'Çivili Tuzak', at: 2, need: ['golge'], d: ['Z: 1 hurdayla tuzak kur. Basan yere çakılır.', 'Tuzak kapanınca alev alır.'], ic: '<path d="M2 19h20"/><path d="M4 19l2-9 2 9M10 19l2-13 2 13M16 19l2-9 2 9"/>' },
-    { id: 'nefes', n: 'Son Nefes', at: 3, need: ['bilardo', 'tuzak'], d: ['Günde bir kez ölümcül darbeden 25 canla kalkarsın, öfken dolar.', 'Kalkarken etrafını savurur, 4 saniye yara almazsın.'], ic: '<path d="M12 20C5 15 3 11 4 8c1-4 6-4 8 0 2-4 7-4 8 0 1 3-1 7-8 12z"/><path d="M5 12h4l2-4 2 7 2-3h4"/>' }] },
-  b: { name: 'Canavar', list: [
-    { id: 'kan', n: 'Kan Sarhoşluğu', at: 0, d: ['Beslenince 7 saniye çıldırırsın: hızlı pençe, her vuruş can verir.', 'Her öldürüş süreyi 2 saniye uzatır.'], ic: '<path d="M12 3c4 6 6 8 6 12a6 6 0 01-12 0c0-4 2-6 6-12z"/><path d="M9 15c0 2 1 3 3 3"/>' },
-    { id: 'deprem', n: 'Deprem', at: 1, need: ['kan'], d: ['Atılınca indiğin yer çatlar, herkes savrulur.', 'İner inmez yine atıl: üç sıçrayışa kadar, nefes harcamadan.'], ic: '<path d="M12 2v7M8 6l4 4 4-4"/><path d="M2 15h6l2 3 3-5 2 4h7M6 21l3-2M18 21l-2-2"/>' },
-    { id: 'suru', n: 'Sürü Çağrısı', at: 2, need: ['kan'], d: ['Kükreyince yakındaki iki yaratık 20 saniye senin için dövüşür.', 'Dört yaratık, 35 saniye.'], ic: '<circle cx="12" cy="7" r="3.2"/><circle cx="5" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/><path d="M6 21c0-5 2-8 6-8s6 3 6 8M1 20c0-3 1-5 4-5M23 20c0-3-1-5-4-5"/>' },
-    { id: 'kok', n: 'Kök Fırtınası', at: 3, need: ['deprem', 'suru'], d: ['Öfken doluyken kükre: yerden kökler fışkırır.', 'Köklere takılan her düşman can verir, açlığını azaltır.'], ic: '<path d="M12 22c0-7-1-12 0-20M12 14c-4 0-6-3-7-8M12 16c4 0 6-3 7-9M12 20c-3 0-6-1-9-4M12 20c3 0 6-1 9-4"/>' }] }
-};
-const SKILL = {}; for (const s in SKILLS) for (const k of SKILLS[s].list) { k.side = s; SKILL[k.id] = k; }
-// every point asks for a little more than the one before it; twelve fill a tree
-const skillNeed = n => 8 + 4 * n, skillPts = xp => { let n = 0; while (n < 12 && xp >= skillNeed(n)) xp -= skillNeed(n++); return [n, n > 11 ? 1 : xp / skillNeed(n)]; }, skillSpent = (sk, side) => SKILLS[side].list.reduce((s, k) => s + [0, 1, 3][sk[k.id] || 0], 0);
+/* the skill trees live in yetenek.js */
 
 /* ---- rigs ---- */
 const makeBeastRig = () => { const R = makeHero({ beast: 1, sk: '#6f4c57', skD: '#2a1822', sh: '#6a5234', shD: '#3d2f1e', hair: '#2a1a16', beard: '#1d1210', pant: '#4f4434', pantD: '#332b20' }); R.root.scale.setScalar(1.16); R.blade.visible = R.gun.visible = false; return R; };

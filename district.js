@@ -1,11 +1,6 @@
 // PATIENT ZERO demo: chapter three. Town hall, hospital, shelter floor -3.
 'use strict';
-function van(b, x, z, ry) { // the ambulance from Image_08
-  b.at(x, 0, z, ry); const W = '#ece9dc', G = '#24343b', D = '#22282b';
-  b.rbox(2.0, 1.75, 3.6, .14, 'flat', W, [0, 1.45, -.75]).rbox(1.94, .95, 1.5, .14, 'flat', W, [0, 1.05, 1.75]).box(1.8, .9, .12, 'flat', G, [0, 1.85, 1.18], [-.42, 0, 0]).box(1.9, .35, 5.0, 'flat', '#b9b6a8', [0, .5, 0]);
-  for (const s of [-1, 1]) { b.box(.03, .22, 3.5, 'flat', '#c23a2c', [s * 1.06, 1.3, -.75]).box(.03, .2, 1.3, 'flat', '#c23a2c', [s * 1.04, 1.2, 1.7]).box(.03, .7, .8, 'flat', G, [s * 1.06, 1.85, .65]).box(.035, .52, .16, 'flat', '#c23a2c', [s * 1.065, 1.85, -1.3]).box(.035, .16, .52, 'flat', '#c23a2c', [s * 1.065, 1.85, -1.3]).box(.3, .18, .05, 'flat', '#f2ecd0', [s * .7, .95, 2.5]).box(.12, .5, .05, 'flat', '#b3352a', [s * .9, 1.2, -2.56]); for (const q of [1.55, -1.6]) b.cyl(.4, .4, .26, 'flat', '#1c1f21', [s * .9, .4, q], [0, 0, Math.PI / 2], 16).cyl(.2, .2, .28, 'flat', '#8c9390', [s * .91, .4, q], [0, 0, Math.PI / 2], 8); }
-  b.box(1.05, 1.5, .06, 'flat', '#1a1f22', [.45, 1.4, -2.56]).box(.9, 1.5, .07, 'flat', W, [-.95, 1.4, -2.9], [0, 1.1, 0]).box(1.3, .16, .3, 'flat', '#33639c', [0, 2.42, .7]).box(1.96, .2, .16, 'flat', D, [0, .5, 2.55]); b.at(0, 0, 0);
-}
+function van(b, x, z, ry) { vanBody(b, x, z, ry); } // the ambulance from Image_08
 function hospBed(b, x, z, ry, o = {}) { b.at(x, 0, z, ry); for (const s of [-1, 1]) for (const q of [-.85, .85]) b.cyl(.025, .025, .55, 'flat', '#8c9690', [s * .4, .3, q]).ball(.05, 'flat', '#23282a', [s * .4, .05, q]); b.box(.92, .06, 1.95, 'flat', '#8c9690', [0, .55, 0]).rbox(.88, .15, 1.9, .06, 'cloth', '#d8dccf', [0, .65, 0]).rbox(.6, .12, .34, .05, 'cloth', '#eef0e4', [0, .76, -.72]).box(.9, .5, .04, 'flat', '#a9b5ab', [0, .85, -.98]); if (o.sheet) b.rbox(.94, .08, 1.2, .03, 'cloth', o.sheet, [0, .74, .3]); if (o.blood) b.add(new THREE.CircleGeometry(.3, 9), 'flat', '#6d1f1c', [.05, .8, .1], [-Math.PI / 2, 0, .4], [1.2, .8, 1]); if (o.flip) b.at(0, 0, 0); b.at(0, 0, 0); }
 
 function makeDistrict() {

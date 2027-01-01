@@ -1,6 +1,7 @@
 // PATIENT ZERO demo: the two places, farmhouse country (rural) and shelter floor -1.
 'use strict';
-const RURAL = { house: [-1, -3], bunker: [18, -11], wreck: [-17, 12] };
+// RURAL0: where these stood when the tree numbers in the saves were dealt. Only the generator may read it.
+const RURAL0 = { house: [-1, -3], bunker: [18, -11], wreck: [-17, 12] }, RURAL = { house: [-1, -3], bunker: [4, 46], wreck: [-77, 17] };
 
 /* small moving blobs: smoke, fire, blood, sparks. They get ink outlines too. */
 class Puffs {
@@ -26,9 +27,9 @@ function halo(col, s) {
   const t = canvasTex(64, 64, (g) => { g.clearRect(0, 0, 64, 64); const a = g.createRadialGradient(32, 32, 0, 32, 32, 32); a.addColorStop(0, 'rgba(255,255,255,.9)'); a.addColorStop(.35, 'rgba(255,255,255,.28)'); a.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = a; g.fillRect(0, 0, 64, 64); }, false);
   const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); m.scale.setScalar(s); m.layers.set(1); return m;
 }
-const pushOut = (w, p, r) => {
+const pushOut = (w, p, r0) => {
   for (const o of w.solids) {
-    if (o.off) continue;
+    if (!stops(o, p.y)) continue; const r = o.top === undefined ? r0 : Math.min(r0, .3); // a wide body still fits on a stair
     if (o.r) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), m = o.r + r; if (d < m && d > 1e-4) { p.x = o.x + dx / d * m; p.z = o.z + dz / d * m; } }
     else {
       const cx = clamp(p.x, o.x0, o.x1), cz = clamp(p.z, o.z0, o.z1), dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
@@ -37,7 +38,7 @@ const pushOut = (w, p, r) => {
       else { const a = [p.x - o.x0, o.x1 - p.x, p.z - o.z0, o.z1 - p.z], i = a.indexOf(Math.min(...a)); if (i === 0) p.x = o.x0 - r; else if (i === 1) p.x = o.x1 + r; else if (i === 2) p.z = o.z0 - r; else p.z = o.z1 + r; }
     }
   }
-  const d = Math.hypot(p.x, p.z), m = w.radius - r; if (d > m) { p.x *= m / d; p.z *= m / d; }
+  const d = Math.hypot(p.x, p.z), r = r0, m = w.radius - r; if (d > m) { let x = p.x * m / d, z = p.z * m / d, b = d - m; for (const q of w.zone || []) { const a = clamp(p.x, q[0] + r, q[1] - r), c = clamp(p.z, q[2] + r, q[3]), e = Math.hypot(p.x - a, p.z - c); if (e < b) { b = e; x = a; z = c; } } p.x = x; p.z = z; }
 };
 
 /* ================= RURAL ================= */
@@ -69,13 +70,27 @@ function groundTexture(r) {
     for (let i = 0; i < 420; i++) { g.fillStyle = r() < .5 ? 'rgba(48,78,40,.16)' : 'rgba(160,170,92,.13)'; g.beginPath(); g.ellipse(r() * S, r() * S, 30 + r() * 120, 20 + r() * 60, r() * 3, 0, TAU); g.fill(); }
     // worn yard round the house and a rutted road, as in the first concept image
     const [hx, hz] = RURAL.house, blot = (x, z, R, c, n = 26) => { g.fillStyle = c; for (let i = 0; i < n; i++) { const a = r() * TAU, d = r() * R; g.beginPath(); g.ellipse(X(x + Math.cos(a) * d * 1.35), X(z + Math.sin(a) * d), (R * .32 + r() * R * .22) * k, (R * .2 + r() * R * .16) * k, 0, 0, TAU); g.fill(); } };
-    blot(hx, hz + 3.5, 5, '#b98f56'); blot(RURAL.wreck[0], RURAL.wreck[1], 3.6, '#6d5b42'); blot(RURAL.wreck[0], RURAL.wreck[1], 2.2, '#40382e');
+    blot(hx, hz + 3.5, 5, '#b98f56'); blot(RURAL0.wreck[0], RURAL0.wreck[1], 3.6, 'rgba(0,0,0,0)'); blot(RURAL0.wreck[0], RURAL0.wreck[1], 2.2, 'rgba(0,0,0,0)');
     const path = [[-30, 17], [-20, 15], [-12, 10.5], [-5, 7], [3, 5.2], [10, 3], [15, -1], [18, -7]], main = new THREE.CatmullRomCurve3(path.map(p => new V3(p[0], 0, p[1]))).getSpacedPoints(260), side = new THREE.CatmullRomCurve3([[7, 4.4], [12, 6.6], [18, 8.1], [26, 8.3]].map(p => new V3(p[0], 0, p[1]))).getSpacedPoints(260); let cur = main;
     const line = (off, w, c, wob = 0) => { g.strokeStyle = c; g.lineWidth = w * k; g.beginPath(); cur.forEach((p, i) => { const q = cur[Math.min(i + 1, 260)], o = cur[Math.max(i - 1, 0)], dx = q.x - o.x, dz = q.z - o.z, l = Math.hypot(dx, dz) || 1, j = off + (r() - .5) * wob; const x = X(p.x - dz / l * j), y = X(p.z + dx / l * j); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); };
     cur = side; line(0, 3.0, '#5d5540', .3); line(0, 2.6, '#a08a5e', .25); for (const s of [-.7, .7]) line(s, .55, '#8b7f66', .12); cur = main; line(0, 3.1, '#5d5540', .3); line(0, 2.7, '#a08a5e', .25); for (const s of [-.72, .72]) { line(s, .75, '#6f6450', .12); line(s, .5, '#8b7f66', .12); }
     line(0, .42, '#7d9152', .2);
+    // Short alternate tread marks in worn stretches of mud. Keep map generation deterministic.
+    const wear = rng(1107);
+    for(let i=1;i<260;i++){
+      const p=main[i],prev=main[i-1],angle=Math.atan2(p.z-prev.z,p.x-prev.x);
+      if(Math.sin(i*.21)+wear()<.22)continue;
+      g.save();g.translate(X(p.x),X(p.z));g.rotate(angle);
+      for(const side of [-1,1]){
+        g.fillStyle='rgba(54,36,24,'+(.09+wear()*.26)+')';
+        for(const edge of [-1,1]){
+          g.save();g.translate(0,k*(side*.72+edge*.11));g.rotate(edge*.52);
+          g.fillRect(-1.3,-3,2.6,6);g.restore();
+        }
+      }g.restore();
+    }
     for (let i = 0; i < 20; i++) { const p = cur[20 + r() * 225 | 0], s = r() < .5 ? -.72 : .72; puddle(g, r, X(p.x), X(p.z) + s * k, 16 + r() * 26, 5 + r() * 5, '104,112,100'); } for (let i = 0; i < 700; i++) { const p = cur[r() * 260 | 0]; g.fillStyle = r() < .5 ? 'rgba(66,56,38,.5)' : 'rgba(206,190,150,.5)'; g.beginPath(); g.arc(X(p.x) + (r() - .5) * 60, X(p.z) + (r() - .5) * 74, .8 + r() * 2, 0, TAU); g.fill(); }
-    for (let i = 0; i < 3400; i++) { const x = r() * S, y = r() * S; g.strokeStyle = `rgba(28,36,20,${.35 + r() * .5})`; g.lineWidth = 1.6 + r(); g.beginPath(); for (let q = -1; q < 2; q++) { g.moveTo(x + q * 4, y); g.lineTo(x + q * 7 + (r() - .5) * 4, y - 7 - r() * 9); } g.stroke(); }
+    for (let i = 0; i < 3400; i++) { const x = r() * S, y = r() * S; g.strokeStyle = `rgba(28,36,20,${.15 + r() * .25})`; g.lineWidth = 1.6 + r(); g.beginPath(); for (let q = -1; q < 2; q++) { g.moveTo(x + q * 4, y); g.lineTo(x + q * 7 + (r() - .5) * 4, y - 7 - r() * 9); } g.stroke(); }
     for (let i = 0; i < 150; i++) { const x = r() * S, y = r() * S; for (let q = 0; q < 1 + r() * 4; q++) { const a = x + (r() - .5) * 26, b = y + (r() - .5) * 18, s = 2 + r() * 4.4; g.fillStyle = 'rgba(30,38,20,.35)'; g.beginPath(); g.ellipse(a + 1.4, b + 1.8, s, s * .72, 0, 0, TAU); g.fill(); g.fillStyle = ['#9c9e8e', '#8b8d80', '#aeae9c'][r() * 3 | 0]; blobPath(g, a, b, s, s * .74, r, 9, .22); g.fill(); g.strokeStyle = 'rgba(28,30,20,.55)'; g.lineWidth = 1; g.stroke(); } } for (let i = 0; i < 260; i++) { const x = r() * S, y = r() * S, c = ['#e9e2c0', '#d9b84a', '#c9d0e0'][r() * 3 | 0]; for (let q = 0; q < 3; q++) { g.fillStyle = c; g.beginPath(); g.arc(x + (r() - .5) * 14, y + (r() - .5) * 10, 1.5 + r(), 0, TAU); g.fill(); } }
   }, false);
 }
@@ -192,14 +207,14 @@ function makeBunkerDoor(w, r) {
   b.add(hg, 'leaf', '#6d8b4b', [.6, -.6, -7.4], [0, 0, 0], [10.5, 6, 6.6]);
   // stone steps to the door, half-buried car
   for (let i = 0; i < 7; i++) b.box(1.5 + r() * .7, .14, .55, 'concrete', '#a6aaa2', [-.1 + Math.sin(i * .9) * .35 - i * .12, .05, 1.7 + i * .78], [0, (r() - .5) * .3, 0]);
-  b.at(-6.3, -.25, 5.6, .5); b.rbox(1.8, 1.0, 3.4, .35, 'flat', '#b5bab4', [0, .45, 0], [.06, 0, .1]).rbox(1.45, .7, 1.7, .25, 'flat', '#20282b', [0, 1.08, -.2], [.06, 0, .1]).rbox(1.38, .12, 1.4, .05, 'flat', '#b5bab4', [-.02, 1.44, -.2], [.06, 0, .1]).box(.4, .1, .3, 'flat', '#b5bab4', [0, 1.55, -.3]); b.at(0, 0, 0);
+  { const q = new Builder(), r = rng(2107); carBody(q, 0, 0, 0, '#b5bab4', { kind: 'sedan' }); const c = q.done(); c.position.set(-6.3, -.34, 5.6); c.rotation.set(.07, .5, .11); G.add(c); for (let i = 0; i < 9; i++) b.ball(.3 + r() * .2, 'leaf', i % 2 ? '#5d7a42' : '#6d8b4b', [-7.4 + r() * 2.2, .05, 4 + r() * 3.2], [1.4, .5, 1]); }
   for (const [x, z, s] of [[-3.5, 2.4, .7], [2.6, 2.3, .55], [3.9, 3.4, .85], [7.6, 3.2, .6], [-8.2, 3.4, .9], [-2.6, 5.8, .35]]) rock(b, r, x, .2, z, s);
   G.add(b.done());
   const put = (m, x, y, z, rz = 0) => { m.position.set(x, y, z); m.rotation.z = rz; G.add(m); };
   put(sign(1.35, .34, signText('#e3a02c', INK, ['SIĞINAK 07'])), 0, 3.12, .82, .015);
   put(sign(1.9, 1.0, signText('#e3a02c', INK, ['BULAŞMA', 'BÖLGESİ'], true)), -3.0, 1.9, .43, -.02);
   put(sign(1.35, 1.1, signText('#e9e6d8', '#a62a20', ['DİKKAT', 'YETKİSİZ', 'GİRİLMEZ'])), 3.2, 1.95, .43, .02);
-  const pz = sign(5.4, 1.0, (g, a, h) => { g.clearRect(0, 0, a, h); g.fillStyle = INK; g.font = `700 ${h * .95}px "Amatic SC", "Arial Narrow", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('PATIENT ZERO', a / 2, h * .54); }); pz.material.transparent = true; pz.material.alphaTest = .4; pz.material.depthWrite = false; put(pz, 1.2, 5.02, .1, .015); pz.rotation.x = -.35;
+  put(sign(4.3, .34, signText('#8d9690', '#2b3032', ['SİVİL SAVUNMA SIĞINAĞI'])), .9, 4.06, .43);
   w.solids.push({ x0: X - 4.7, x1: X - 1, z0: Z - .6, z1: Z + .5 }, { x0: X + 1, x1: X + 7, z0: Z - .6, z1: Z + .6 }, { x0: X - 1, x1: X + 1, z0: Z - 2, z1: Z - .1 }, { x: X - 6, z: Z + 1.2, r: 1.7 }, { x: X + 7.5, z: Z + .9, r: 1.0 }, { x: X + .6, z: Z - 7, r: 7.4 }, { x: X - 6.3, z: Z + 5.6, r: 1.6 }, { x: X + 3.9, z: Z + 3.4, r: .8 }, { x: X - 3.5, z: Z + 2.4, r: .7 }, { x: X + 2.6, z: Z + 2.3, r: .5 });
 }
 
@@ -229,11 +244,12 @@ function makeRural() {
   const ro = rng(77), oaks = [['#6f8a45', '#7f9a4c', '#5f7a3c'], ['#c08a35', '#a9762c', '#cf9c43'], ['#8a9a4a', '#a59a45', '#74883f']].map((c, i) => oakProto(ro, 5.4 + i * .5, c)); const protos = [7.2, 8.6, 6.2, 9.6].map(h => pineProto(r, h)), near = (x, z, p, d) => Math.hypot(x - p[0], z - p[1]) < d;
   const road = [[-28, 16.5], [-20, 15], [-16, 13], [-12, 10.5], [-8.5, 8.6], [-5, 7], [-1, 6], [3, 5.2], [7, 4.2], [10, 3], [13, 1], [15, -1], [17, -4], [18, -7], [10, 5.8], [14, 7.2], [18, 8.1], [21, 8.3]];
   const keep = [[-8.5, -1.5, 3.4], [-9, 2], [-13, 5], [6, 9], [11, 8], [-5, 14], [-20, -4], [3, 15], [-7, -9], [9, -4], [12, 14], [-12, -4], [8, 17], [-22, 5], [12.4, -3.5], [-9.5, -13]]; // things to pick up stay reachable
-  const free = (x, z, m = 2.6) => !keep.some(p => near(x, z, p, p[2] || 2.4)) && !near(x, z, [RURAL.house[0] + 1, RURAL.house[1] - 2], 8.8) && !near(x, z, [RURAL.house[0] + 5, RURAL.house[1] + 7], 8.5) && !near(x, z, [RURAL.bunker[0], RURAL.bunker[1] - 3], 11.5) && !near(x, z, [RURAL.bunker[0] + 3, RURAL.bunker[1] + 7], 8) && !near(x, z, RURAL.wreck, 5.5) && !road.some(p => near(x, z, p, m));
+  const free = (x, z, m = 2.6) => !keep.some(p => near(x, z, p, p[2] || 2.4)) && !near(x, z, [RURAL0.house[0] + 1, RURAL0.house[1] - 2], 8.8) && !near(x, z, [RURAL0.house[0] + 5, RURAL0.house[1] + 7], 8.5) && !near(x, z, [RURAL0.bunker[0], RURAL0.bunker[1] - 3], 11.5) && !near(x, z, [RURAL0.bunker[0] + 3, RURAL0.bunker[1] + 7], 8) && !near(x, z, RURAL0.wreck, 5.5) && !road.some(p => near(x, z, p, m));
   const tree = (x, z, deco) => {
     const i0 = r() * 4 | 0, nt = w.trees.length, p = nt % 4 === 2 ? oaks[(nt >> 2) % 3] : protos[i0], g = new THREE.Group(), s = .82 + r() * .4; g.add(p.trunk.clone()); const lf = p.leaf.clone(); g.add(lf); g.position.set(x, 0, z); g.rotation.set((r() - .5) * .06, r() * 6, (r() - .5) * .06); g.scale.setScalar(s); S.add(g);
     const t = { g, lf, x, z, h: p.h * s, k: 1, deco }; w.trees.push(t); if (!deco) { t.solid = { x, z, r: .42 }; w.solids.push(t.solid); w.things.push({ type: 'tree', x, z, r: 1.7, hp: 3, tree: t, label: 'Ağacı kes', hold: .55 }); }
   };
+  w.mkTree = tree;
   for (let i = 0, n = 0; i < 900 && n < 38; i++) { const a = r() * TAU, d = 6 + r() * 20, x = Math.cos(a) * d, z = Math.sin(a) * d; if (free(x, z) && !w.trees.some(t => near(x, z, [t.x, t.z], 2.7))) { tree(x, z); n++; } }
   for (let i = 0; i < 95; i++) { const a = i / 95 * TAU, d = 29.5 + r() * 13; tree(Math.cos(a) * d, Math.sin(a) * d, true); }
   // bushes, berries, herbs, scrap
@@ -248,11 +264,31 @@ function makeRural() {
   { const b = new Builder(), P = [[-28, 7], [-19, 1.5], [-12.5, -6], [-5, -12.6], [4.5, -14.5], [8.2, -20]]; P.forEach(([x, z], i) => { const t = (i % 2 ? .05 : -.04); b.cyl(.1, .14, 7.6, 'bark', '#5b5248', [x, 3.8, z], [t, 0, t]).box(1.9, .12, .12, 'wood', '#5b5248', [x, 6.9, z], [0, .5, t]); if (i && Math.hypot(x, z) < 27) w.solids.push({ x, z, r: .25 }); }); for (let i = 0; i < P.length - 1; i++) for (const o of [-.8, 0, .8]) { const [a, c] = P[i], [d, e] = P[i + 1]; b.tube([[a + o * .8, 7, c - o * .4], [(a + d) / 2 + o * .8, 5.7, (c + e) / 2 - o * .4], [d + o * .8, 7, e - o * .4]], .016, 'flat', INK, 14); } const g = b.done(false); S.add(g); }
   // fence and field stones
   { const b = new Builder(); for (let i = 0; i < 9; i++) { const x = -13 + i * 1.5, z = -11.5 + Math.sin(i) * .15; if (i === 5) continue; b.box(.13, 1.15, .13, 'wood', '#7b6d5a', [x, .55, z], [(r() - .5) * .2, 0, (r() - .5) * .2]); if (i < 8 && i !== 4) b.box(1.55, .1, .05, 'wood', '#8b7d69', [x + .75, .85, z], [0, 0, (r() - .5) * .14]).box(1.55, .1, .05, 'wood', '#8b7d69', [x + .75, .45, z], [0, 0, (r() - .5) * .14]); } for (let i = 0; i < 34; i++) { const a = r() * TAU, d = 5 + r() * 24, x = Math.cos(a) * d, z = Math.sin(a) * d; if (free(x, z, 1.6)) rock(b, r, x, .08, z, .15 + r() * .4); } S.add(b.done()); }
+  // Splintered boards lead to the gap in the back fence.
+  {const b = new Builder();
+    b.box(1.04,.095,.055,'wood','#957150',[-6.55,.55,-11.45],[0,.08,-.61])
+     .box(.83,.10,.05,'wood','#725037',[-5.93,.09,-11.20],[0,.24,.08])
+     .box(.46,.04,.075,'wood','#b19b6e',[-6.17,.03,-10.94],[0,-.24,0]);
+    S.add(b.done());
+  }
+  w.porch = new THREE.PointLight(0xff993f,0,7.9,1.4);
+  w.porch.position.set(-1.62,2.88,-2.34); S.add(w.porch);
+  const wind = {value:0}, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // grass tufts
   { const g = new THREE.BufferGeometry(), v = [], n = []; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, x = Math.cos(a) * .06, z = Math.sin(a) * .06, px = -Math.sin(a) * .035, pz = Math.cos(a) * .035; v.push(x - px, 0, z - pz, x + px, 0, z + pz, x * 3.4, .3 + (i % 3) * .09, z * 3.4); for (let k = 0; k < 3; k++) n.push(0, 1, 0); } g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n), 3));
-    const N = 1700, m = new THREE.InstancedMesh(g, new THREE.MeshToonMaterial({ gradientMap: toonRamp, side: THREE.DoubleSide }), N), o = new THREE.Object3D(), col = new THREE.Color(); let k = 0; for (let i = 0; i < 9000 && k < N; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 32, x = Math.cos(a) * d, z = Math.sin(a) * d; if (road.some(p => near(x, z, p, 1.9)) || near(x, z, [RURAL.house[0], RURAL.house[1] + 3], 5.2) || w.floor(x, z) > 0 || x > 26.6 || (x > 21.5 && Math.abs(z - 8.3) < 3.2) || w.house.inside(x, z)) continue; o.position.set(x, 0, z); o.rotation.y = r() * 6; o.scale.setScalar(.7 + r() * .9); o.updateMatrix(); m.setMatrixAt(k, o.matrix); m.setColorAt(k++, col.set(['#5b7d3f', '#6f8f4a', '#4a6b38', '#8a9a52'][r() * 4 | 0]).convertSRGBToLinear()); } m.count = k; noInk(m); m.receiveShadow = true; m.frustumCulled = false; S.add(m); }
+    const N = 1700, m = new THREE.InstancedMesh(g, new THREE.MeshToonMaterial({ gradientMap: toonRamp, side: THREE.DoubleSide }), N), o = new THREE.Object3D(), col = new THREE.Color(); let k = 0; for (let i = 0; i < 9000 && k < N; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 32, x = Math.cos(a) * d, z = Math.sin(a) * d; if (road.some(p => near(x, z, p, 1.9)) || near(x, z, [RURAL.house[0], RURAL.house[1] + 3], 5.2) || w.floor(x, z) > 0 || x > 26.6 || (x > 21.5 && Math.abs(z - 8.3) < 3.2) || w.house.inside(x, z)) continue; o.position.set(x, 0, z); o.rotation.y = r() * 6; o.scale.setScalar(.7 + r() * .9); o.updateMatrix(); m.setMatrixAt(k, o.matrix); m.setColorAt(k++, col.set(['#5b7d3f', '#6f8f4a', '#4a6b38', '#8a9a52'][r() * 4 | 0]).convertSRGBToLinear()); } m.count = k;
+    m.material.onBeforeCompile = s => {
+      s.uniforms.windTime = wind;
+      s.vertexShader = 'uniform float windTime;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        vec2 field = instanceMatrix[3].xz;
+        float gust = sin(windTime*1.85 + dot(field,vec2(.64,.36)))+.4*sin(windTime*4.1+field.y);
+        vec3 bend = vec3(.34,.0,.11)*gust*position.y*position.y;
+        transformed += vec3(dot(instanceMatrix[0].xyz,bend),0.,dot(instanceMatrix[2].xyz,bend));`);
+    };
+    noInk(m); m.receiveShadow = true; m.frustumCulled = false; S.add(m); }
   const [HX, HZ] = RURAL.house;
   w.things.push({ type: 'cupboard', x: HX - 2.3, z: HZ - 5, r: 1.4, label: 'Dolabı ara', hold: .9 }, { type: 'nightbed', x: HX + 1.5, z: HZ - 2.2, r: 1.2, label: 'Yatağın altına bak', hold: .9 }, { type: 'crate', x: RURAL.wreck[0] + 2.6, z: RURAL.wreck[1] - .6, r: 1.6, label: 'Enkazdaki sandığı aç', hold: .8 }, { type: 'enter', x: RURAL.bunker[0], z: RURAL.bunker[1] + .9, r: 1.7, label: 'Sığınağa gir', hold: 0 });
+  flamesOf(w).still(RURAL.wreck[0] - .1, 1.75, RURAL.wreck[1] - .2, 1.5, { n: 6, smoke: 7, embers: 7 }); w.flames.still(RURAL.wreck[0] - 1.5, .1, RURAL.wreck[1] + 1.3, .8, { n: 4, smoke: 2 });
   w.puffs = new Puffs(S);
   w.spots = [[8, 13], [-10, -8], [HX + .5, HZ - 4], [13, 6], [-22, -2], [2, 20], [-4, -17], [24, 4]];
   let ft = 0;
@@ -261,8 +297,16 @@ function makeRural() {
     const n = clamp((day - .62) / .25, 0, 1), dusk = Math.max(0, 1 - Math.abs(day - .68) / .16);
     S.background.set('#e4e6d6').lerp(_c.set('#e6a765'), dusk * .8).lerp(_c.set('#24323b'), n); S.fog.color.copy(S.background); w.fogView = S.background;
     w.hemi.intensity = lerp(.62, .3, n); w.hemi.color.set('#ffffff').lerp(_c.set('#8fb0cc'), n); w.sun.intensity = lerp(.82, .24, n); w.sun.color.set('#fff1d6').lerp(_c.set('#ffb067'), dusk).lerp(_c.set('#9fc4e8'), n); w.night = n;
+    if (!calm) wind.value = t;
+    const gold = clamp((day-.18)*2.7,0,1)*(1-n);
+    w.hemi.color.set('#fff3dd').lerp(_c.set('#a6b9da'),gold*.45).lerp(_c.set('#7ba3ff'),n);
+    w.hemi.groundColor.set('#bb9762').lerp(_c.set('#49558b'),n);
+    w.sun.color.set('#ffe6b3').lerp(_c.set('#ffac60'),Math.max(dusk,gold*.6)).lerp(_c.set('#89baff'),n);
+    w.sun.intensity = lerp(.94,.41,n);
+    w.porch.intensity = (.19 + 2.65 * n + .52*dusk)*(1+.025*Math.sin(t*5.6));
+    w.fire.color.set(0xff8c39);
     w.fire.intensity = 1 + Math.sin(t * 17) * .2 + Math.sin(t * 7.3) * .25;
-    ft -= dt; if (ft < 0) { ft = .13; const [x, z] = RURAL.wreck; w.puffs.emit(x - .3 + Math.random() * .8, 1.7, z - .3 + Math.random() * .8, { vy: 1.7, vx: .35, r: .22, grow: -.12, max: .7, col: '#f0902f', glow: '#d0601a' }); if (Math.random() < .5) w.puffs.emit(x, 2.3, z, { vy: 1.5, vx: .55, vz: -.1, r: .2, grow: .24, max: 3, col: '#6b6a66' }); }
+    void ft;
     w.puffs.update(dt, w.floor);
   };
   return w;
