@@ -5,10 +5,13 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#010607;overflow:hidden;color:#e9dcc0;font:17px/1.5 Georgia,serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ui{position:fixed;inset:0;pointer-events:none}
-#menu{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:7vh 6vw;pointer-events:auto;cursor:pointer;background:linear-gradient(90deg,#010607d0,#01060700 65%)}
-h1{font:400 clamp(48px,9vw,132px)/.95 Georgia,serif;margin:0 0 14px;color:#f3e3b8;text-shadow:0 0 40px #e0902055}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:4vh 6vw;pointer-events:auto;cursor:pointer;background:linear-gradient(90deg,#010607d0,#01060700 65%)}
+h1{font:400 clamp(44px,min(9vw,13vh),132px)/.95 Georgia,serif;margin:0 0 14px;color:#f3e3b8;text-shadow:0 0 40px #e0902055}
 #menu p{margin:0 0 10px;max-width:520px}#menu b{color:#ffc36a;font-weight:400}
 #go{font-size:25px;color:#ffc36a;margin-top:14px!important}
+#gpu{max-width:600px;margin:10px 0 4px;padding:14px 18px;background:#031214e8;border:1px solid #2c5a58;border-radius:8px;font-size:16px;cursor:default;max-height:56vh;overflow:auto;color-scheme:dark}
+#gpu.bad{border-color:#ffb950}#gpu strong{color:#ffc36a;font-weight:400;font-size:19px}#gpu ol{margin:8px 0;padding-left:22px}#gpu li{margin:3px 0}#menu #gpu p{margin:4px 0;max-width:none}
+#gpu button{font:inherit;color:#031214;background:#ffc36a;border:0;border-radius:6px;padding:8px 14px;margin:6px 8px 0 0;cursor:pointer}#gpu button:focus-visible{outline:2px solid #fff}
 #hud{position:absolute;left:34px;bottom:30px;opacity:0;transition:opacity 1s}
 #pips{display:flex;gap:9px;margin-bottom:12px}#pips i{width:11px;height:26px;border:1px solid #c79a52;border-radius:3px}#pips i.on{background:#ffb950;box-shadow:0 0 14px #ff9a30}
 #bar{width:170px;height:4px;background:#ffffff22}#bar i{display:block;height:100%;background:#ffe2a8}
@@ -27,7 +30,7 @@ h1{font:400 clamp(48px,9vw,132px)/.95 Georgia,serif;margin:0 0 14px;color:#f3e3b
 <div id="fade">Descending...</div>
 <div id="menu"><h1>Merrydeep</h1><p>The happiest little town on the sea floor stopped answering. Find its four music rolls, then ride the diving bell home.</p>
 <p><b>WASD</b> walk &nbsp; <b>Shift</b> hurry &nbsp; <b>E</b> take &nbsp; <b>F</b> lamp &nbsp; <b>Q</b> quality &nbsp; <b>Esc</b> pause</p>
-<p>He cannot move in your light. Your light does not last.</p><p id="go">Click to go down</p></div><div id="err"></div></div>
+<p>He cannot move in your light. Your light does not last.</p><div id="gpu"></div><p id="go">Click to go down</p></div><div id="err"></div></div>
 <script type="module">
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -35,6 +38,19 @@ const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),TAU=
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 let seed=7;const R=(a=1,b)=>{seed=(seed*16807)%2147483647;const r=seed/2147483647;return b===undefined?r*a:a+r*(b-a)};
 const TEST=location.hash.slice(1);
+
+/* ---------- which chip is drawing? ---------- */
+function gpuKind(n){if(!n)return'unknown';if(/swiftshader|llvmpipe|basic render|software/i.test(n))return'cpu';if(/nvidia|geforce|quadro|radeon\s*(\(tm\)\s*)?(rx|pro)|arc\s*(\(tm\)\s*)?(pro\s*)?[ab]\d/i.test(n))return'fast';if(/intel|uhd|iris|radeon|amd/i.test(n))return'small';return'other'}
+const GPU=(()=>{let g;try{g=document.createElement('canvas').getContext('webgl2',{powerPreference:'high-performance'})}catch{}if(!g)return{name:'',kind:'cpu'};const x=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'');g.getExtension('WEBGL_lose_context')?.loseContext();const m=n.match(/^ANGLE \([^,]+, (.+?)( \(0x|,| Direct3D)/);return{name:m?m[1]:n,kind:gpuKind(n)}})();
+{const el=$('gpu'),li=a=>{const o=document.createElement('ol');for(const t of a){const l=document.createElement('li');l.textContent=t;o.append(l)}return o},P=(t,tag='p')=>{const e=document.createElement(tag);e.textContent=t;return e};
+ const ACC=['Copy this address, paste it into a new tab and press Enter: chrome://settings/system','Turn on "Use graphics acceleration when available".','Press Relaunch, then open this page again.'];
+ const WIN=['Open Windows Settings, then System, Display, Graphics.','Find Google Chrome in the list. If it is missing, add it as a desktop app: C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe','Open its options, choose High performance (your NVIDIA or AMD card) and save.','Close every Chrome window, open Chrome again and come back to this page.'];
+ const btn=(t,f)=>{const b=P(t,'button');b.type='button';b.onclick=()=>f(b);return b},copy=()=>btn('Copy settings address',b=>navigator.clipboard.writeText('chrome://settings/system').then(()=>b.textContent='Copied',()=>b.textContent='Copy it by hand: chrome://settings/system'));
+ const again=()=>btn('Check again',()=>location.reload()),both=()=>[P('1. Let Chrome use the graphics chip'),li(ACC),P('2. On a laptop with two chips, pick the fast one (Windows)'),li(WIN),copy(),again()];
+ if(GPU.kind=='cpu'){el.className='bad';el.append(P('Your processor is drawing this game','strong'),P('It will be very slow until Chrome is allowed to use the graphics card.'),li(ACC),P('If this message stays, update your graphics driver and restart the computer.'),copy(),again())}
+ else if(GPU.kind=='small'){el.className='bad';el.append(P('Chrome is using the small built-in chip','strong'),P(GPU.name+'. If this computer also has an NVIDIA or AMD card, switch Chrome to it:'),li(WIN),P('No second card? You can still play. Press Q for lower quality.'),again())}
+ else{const ok=GPU.kind=='fast';el.append(P(ok?'Graphics card ready':'Graphics: '+(GPU.name||'not reported by this browser'),'strong'));if(ok)el.append(P(GPU.name));el.append(btn('Running slowly?',b=>{b.remove();el.append(...both())}))}
+ el.onclick=e=>e.stopPropagation()}
 
 /* ---------- renderer ---------- */
 const gl=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:!!TEST});
@@ -252,7 +268,7 @@ void main(){vec2 c=u-.5;float r2=dot(c,c);vec2 q=u+vec2(sin(u.y*9.+uT*1.1),cos(u
  s=s*mix(.25,1.,v.a)+v.rgb+texture2D(tB,q).rgb*.045;
  float g=dot(s,vec3(.25,.6,.15));s=mix(s,vec3(g)*vec3(1.25,.85,.75),fear*.55);s=max(s-.004,0.);s*=1.-smoothstep(.1,.62,r2*(1.+fear*.7))*.82;s=aces(s*1.25);s=pow(s,vec3(1./2.2));
  s+=(h13(vec3(gl_FragCoord.xy,fract(uT)*91.))-.5)*(.022+.05*fear);gl_FragColor=vec4(s,1.);}`,{tC:U(main.texture),tV:U(vol.texture),tB:U(blooms[0].texture),tD:U(main.depthTexture),px:U(new T.Vector2()),uT:time,fear:U(0),nr:U(.08),fr:U(140)});
-const QN=['Low','Medium','High'],QS=[.7,1,1.35];let quality=2,auto=1;
+const QN=['Low','Medium','High'],QS=[.7,1,1.35];let quality=GPU.kind=='cpu'?0:GPU.kind=='small'?1:2,auto=1;
 function size(){HQ.value=quality==2?1:0;const w=innerWidth,h=innerHeight,k=Math.max(.5,QS[quality]*Math.min(devicePixelRatio,1.25)/1.25*auto);gl.setPixelRatio(k);gl.setSize(w,h,false);const W=Math.max(2,w*k|0),H=Math.max(2,h*k|0);main.setSize(W,H);vol.setSize(W>>1,H>>1);blooms.forEach((b,i)=>b.setSize(Math.max(2,W>>i+1),Math.max(2,H>>i+1)));cam.aspect=w/h;cam.updateProjectionMatrix();endM.uniforms.px.value.set(2/W,2/H);motes.material.uniforms.h.value=H}
 addEventListener('resize',size);size();
 const pass=(m,t)=>{quad.material=m;gl.setRenderTarget(t);gl.render(quadS,quadC)};
@@ -338,7 +354,7 @@ function reflect(){const h=hush.visible;hush.visible=limbs.visible=false;const c
 if(TEST!='rules'){tick(.01);reflect()}
 if(TEST){ // still pictures and rule checks, drawn once, for development only
  $('menu').style.display=TEST=='menu'?'flex':'none';$('fade').style.transition='none';$('fade').style.opacity=0;const log=[];
- if(TEST=='rules'){S.mode='play';const go=(s)=>{for(let i=0;i<s*30;i++)tick(1/30)};keys.KeyW=true;go(2);log.push('walk '+(37-S.pos.z).toFixed(1));keys.KeyW=false;rolls.forEach((r,i)=>{S.pos.set(r.p.x*.93,0,r.p.z*.93);tick(.03);use();log.push('roll'+(i+1)+' count '+S.count)});
+ if(TEST=='rules'){log.push('chip '+GPU.kind+' '+GPU.name,'kinds '+['ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x28A1) Direct3D11)','ANGLE (Intel, Intel(R) UHD Graphics (0x46A3) Direct3D11)','ANGLE (Google, Vulkan (SwiftShader Device))','ANGLE (AMD, AMD Radeon(TM) Graphics Direct3D11)','ANGLE (AMD, AMD Radeon RX 7600 Direct3D11)','Apple M2',''].map(gpuKind));S.mode='play';const go=(s)=>{for(let i=0;i<s*30;i++)tick(1/30)};keys.KeyW=true;go(2);log.push('walk '+(37-S.pos.z).toFixed(1));keys.KeyW=false;rolls.forEach((r,i)=>{S.pos.set(r.p.x*.93,0,r.p.z*.93);tick(.03);use();log.push('roll'+(i+1)+' count '+S.count)});
   S.pos.set(0,0,20);S.yaw=0;S.hp.set(0,0,10);S.away=0;S.bat=1;tick(.03);const z=S.hp.z;go(1);log.push('held moved '+(S.hp.z-z).toFixed(2)+' bat '+S.bat.toFixed(2));go(2.5);log.push('banished '+(S.away>0));S.lamp=false;S.away=.01;S.hp.set(0,0,12);tick(.03);go(3);log.push('caught '+(S.caught>0));go(3);log.push('reset '+(S.caught==0));
   S.hunt=true;S.lamp=false;S.away=.01;S.hp.set(0,0,-30);S.pos.set(0,0,30);let n=0;while(!S.caught&&n++<1800)tick(1/30);log.push('path round the ride '+(n/30).toFixed(1)+'s');S.caught=0;S.pos.set(0,0,39);use();log.push('mode '+S.mode);S.end=0;go(13);log.push('end '+S.end.toFixed(1))}
  else{const P={menu:null,arch:[0,35,0,.06],ride:[0,15,0,.1],tea:[-11,-3.5,1.1,.12],cups:[9,-7,-.84,.14],gram:[-10,6.5,2.2,.12],clock:[11,7,-2.25,.2],hush:[0,18,0,.05],scare:[0,18,0,0]}[TEST];auto=1;quality=2;size();
