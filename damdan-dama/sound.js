@@ -1,42 +1,26 @@
 'use strict';
-/* all sound is made here: darbuka, bass and a plucked kanun in the Hicaz scale, plus footsteps and wind */
-const SND={ctx:null,mute:false};
-function sndStart(){if(SND.ctx){SND.ctx.resume();return}let c;try{c=SND.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
- const out=c.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=5;const ma=SND.master=c.createGain();ma.gain.value=SND.mute?0:.8;ma.connect(out);out.connect(c.destination);
- const G=(v,d=ma)=>{const g=c.createGain();g.gain.value=v;g.connect(d);return g};SND.mus=G(.5);SND.fx=G(.75);
- const ir=c.createBuffer(2,c.sampleRate*1.6,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3.2)}const rv=c.createConvolver();rv.buffer=ir;rv.connect(G(.20));SND.rev=rv;
- const nb=SND.noise=c.createBuffer(1,c.sampleRate*2,c.sampleRate);{const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
- const wn=c.createBufferSource();wn.buffer=nb;wn.loop=true;const wf=SND.wf=c.createBiquadFilter();wf.type='bandpass';wf.frequency.value=400;wf.Q.value=.5;SND.wind=G(0,ma);wn.connect(wf);wf.connect(SND.wind);wn.start();
- /* plucked strings, one buffer per note */
- const SC=[0,1,4,5,7,8,10],hz=n=>146.83*Math.pow(2,(Math.floor(n/7)*12+SC[((n%7)+7)%7])/12);SND.hz=hz;SND.pl={};for(let n=-3;n<15;n++){const f=hz(n)*2,N=Math.round(c.sampleRate/f),L=Math.floor(c.sampleRate*1.3),b=c.createBuffer(1,L,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<N;i++)d[i]=(Math.random()*2-1);for(let i=1;i<N;i++)d[i]=d[i]*.6+d[i-1]*.4;for(let i=N;i<L;i++)d[i]=(d[i-N]*.5+d[i-N+1<i?i-N+1:i-N]*.5)*.9965;SND.pl[n]=b}
- SND.t=c.currentTime+.1;SND.i=0;SND.mot=[];SND.lvl=0;setInterval(sndTick,40)}
-function playBuf(b,t,g,rate=1,dest=SND.mus,rev=0){const c=SND.ctx,s=c.createBufferSource();s.buffer=b;s.playbackRate.value=rate;const a=c.createGain();a.gain.value=g;s.connect(a);a.connect(dest);if(rev){const r=c.createGain();r.gain.value=rev;a.connect(r);r.connect(SND.rev)}s.start(t);return s}
-function burst(t,f,q,g,d,dest=SND.fx,type='bandpass'){const c=SND.ctx,s=c.createBufferSource();s.buffer=SND.noise;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const a=c.createGain();a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(fl);fl.connect(a);a.connect(dest);s.start(t,Math.random()*1.5,d+.05)}
-function tone(t,f0,f1,g,d,type='sine',dest=SND.fx,lp=0){const c=SND.ctx,o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d*.6);const a=c.createGain();a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(g,t+.006);a.gain.exponentialRampToValueAtTime(.0008,t+d);if(lp){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;o.connect(f);f.connect(a)}else o.connect(a);a.connect(dest);o.start(t);o.stop(t+d+.05)}
-function newMotif(){const m=[];let n=pick2([4,7,2]);const r=Math.random;for(let i=0;i<16;i++){const on=i%4==0?.9:i%2==0?.65:.3;if(r()<on){n+=pick2([-1,-1,1,1,-2,2,0]);n=Math.max(0,Math.min(11,n));m.push(n)}else m.push(null)}m[0]=pick2([0,4,7]);m[14]=1;m[15]=0;return m}
-const pick2=a=>a[Math.floor(Math.random()*a.length)];
-function sndTick(){const c=SND.ctx;if(c.state!='running')return;if(SND.t<c.currentTime-.3)SND.t=c.currentTime+.05;const st=60/124/4;
- while(SND.t<c.currentTime+.15){const i=SND.i%16,bar=Math.floor(SND.i/16),t=SND.t+(i%2?st*.06:0),L=SND.lvl,M=SND.mus;
-  const D=(g)=>{tone(t,170,62,g,.3,'sine',M);burst(t,240,1,g*.35,.05,M)},K=g=>{burst(t,2600,2.2,g,.07,M);tone(t,820,610,g*.22,.06,'triangle',M)};
-  if(i==0||i==8)D(.75);if(i==10&&bar%2)D(.45);if(i==2||i==6||i==12)K(.42);else if(L>.25&&i%2&&Math.random()<.55)K(.13);if(L>.5&&bar%4==3&&i>11)K(.3);if(L>.6&&i%4==2)burst(t,8200,1.5,.06,.05,M);
-  const root=[0,0,3,1][Math.floor(bar/2)%4],bp=[0,,,0,,,4,,0,,,0,,7,,1];if(L>.1&&bp[i]!==undefined){const f=SND.hz(root+(bp[i]==7?7:bp[i]))/2;tone(t,f,f,.34,.19,'sawtooth',M,480+L*700)}
-  if(SND.i%128==0){SND.A=newMotif();SND.B=newMotif()}const m=(Math.floor(bar/2)%4==3?SND.B:SND.A);if(L>.18&&m&&m[i]!=null&&bar%8!=7){const n=m[i]+(root==3?0:0);playBuf(SND.pl[n],t,.34,1,M,.5);if(L>.55&&i%4==0)playBuf(SND.pl[Math.min(14,n+2)],t+.012,.16,1,M,.5);if(i%4==2&&Math.random()<.3)playBuf(SND.pl[n],t+st*.5,.2,1,M,.4)}
-  if(i==0&&bar%2==0&&L<.4){playBuf(SND.pl[0],t,.25,.5,M,.7);playBuf(SND.pl[4],t+.03,.18,.5,M,.7)}
-  SND.t+=st;SND.i++}}
-function sfx(n,v=0){const c=SND.ctx;if(!c||c.state!='running')return;const t=c.currentTime;
- if(n=='step'){burst(t,900+Math.random()*700,1.2,.20,.05);burst(t,3200+Math.random()*900,3,.07,.035);tone(t,130,70,.12,.06)}
- else if(n=='jump'){burst(t,700,.8,.16,.16);}
- else if(n=='land'){const k=clamp(v/14,.25,1);tone(t,120,45,.5*k,.16);burst(t,1500,.8,.35*k,.12);burst(t+.03,3600,3,.14*k,.1)}
- else if(n=='roll'){tone(t,100,45,.4,.2);for(let i=0;i<4;i++)burst(t+i*.07,900+i*150,.9,.2,.1)}
- else if(n=='slide'){burst(t,2200,.7,.26,.6);burst(t,700,.6,.2,.5)}
- else if(n=='coin'){SND.cn=(t-(SND.ct||0)<.6?(SND.cn||0)+1:0);SND.ct=t;const s=[0,2,4,7,9,11,12,14],f=880*Math.pow(2,s[Math.min(7,SND.cn)]/12);tone(t,f,f,.13,.22,'triangle');tone(t+.045,f*1.5,f*1.5,.10,.3,'sine')}
- else if(n=='nazar'){[0,4,7,12].forEach((q,i)=>tone(t+i*.06,660*2**(q/12),660*2**(q/12),.16,.5,'sine'))}
- else if(n=='save'){for(let i=0;i<9;i++)tone(t+i*.014,2400+Math.random()*3800,1800,.10,.35,'triangle');burst(t,5200,1,.5,.35);tone(t,90,500,.3,.7,'sine')}
- else if(n=='dead'){tone(t,170,32,.8,.7);burst(t,500,.7,.6,.4)}
- else if(n=='stumble'){tone(t,140,55,.5,.2);burst(t,1100,1,.4,.18)}
- else if(n=='bounce'){tone(t,110,330,.45,.28);burst(t,500,.7,.35,.2)}
- else if(n=='wall'){burst(t,1300,.9,.25,.25)}
- else if(n=='zip'){burst(t,3800,5,.4,1.5);tone(t,420,900,.08,1.3,'sawtooth',SND.fx,1400)}
- else if(n=='birds'){for(let i=0;i<14;i++)burst(t+i*.045+Math.random()*.03,1100+Math.random()*900,1.4,.15*(1-i/16),.05)}}
-function sndFrame(spd,lvl){const c=SND.ctx;if(!c||!SND.wind)return;const t=c.currentTime;SND.wind.gain.setTargetAtTime(clamp((spd-4)/17)**2*.16,t,.15);SND.wf.frequency.setTargetAtTime(280+spd*38,t,.2);SND.lvl=lvl}
-function sndMute(){SND.mute=!SND.mute;if(SND.master)SND.master.gain.setTargetAtTime(SND.mute?0:.8,SND.ctx.currentTime,.03)}
+/* everything you hear is made here: breath, feet, air, and music that opens up as you get faster */
+const SN={};
+function sndStart(){if(SN.c){SN.c.resume();return}let c;try{c=SN.c=new(window.AudioContext||window.webkitAudioContext)()}catch{return}const cm=c.createDynamicsCompressor();cm.threshold.value=-15;cm.ratio.value=4;cm.connect(c.destination);const g=(v,d)=>{const q=c.createGain();q.gain.value=v;q.connect(d);return q};SN.out=g(opt.vol?.85:0,cm);SN.mus=g(.42,SN.out);SN.fx=g(.8,SN.out);
+ const ir=c.createBuffer(2,c.sampleRate*3,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3.4)}const rv=SN.rv=c.createConvolver();rv.buffer=ir;rv.connect(g(.32,SN.out));SN.room=g(0,rv);SN.fx.connect(SN.room);
+ const n=SN.n=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const w=c.createBufferSource();w.buffer=n;w.loop=true;SN.wf=c.createBiquadFilter();SN.wf.type='bandpass';SN.wf.Q.value=.45;SN.wg=g(0,SN.out);w.connect(SN.wf);SN.wf.connect(SN.wg);w.start();
+ /* pad: slow chords through a filter that opens with speed */SN.pf=c.createBiquadFilter();SN.pf.type='lowpass';SN.pf.frequency.value=400;SN.pf.Q.value=.7;const pg=g(.16,SN.mus),pr=g(.5,rv);SN.pf.connect(pg);pg.connect(pr);SN.os=[...Array(8)].map((_,i)=>{const o=c.createOscillator();o.type=i%2?'sawtooth':'triangle';o.detune.value=(i%4-1.5)*6;const a=g(.14,SN.pf);o.connect(a);o.start();return o});
+ const KS=n=>{const f=146.83*Math.pow(2,n/12),N=Math.round(c.sampleRate/f),L=c.sampleRate*1.8|0,b=c.createBuffer(1,L,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<N;i++)x[i]=Math.random()*2-1;for(let i=1;i<N;i++)x[i]=x[i]*.45+x[i-1]*.55;for(let i=N+1;i<L;i++)x[i]=(x[i-N]+x[i-N-1])*.4985;return b};SN.sc=[0,1,4,5,7,8,10,12,13,16,17,19,20,22,24];SN.ks=SN.sc.map(s=>KS(s+12));SN.t=c.currentTime+.1;SN.i=0;SN.lv=0;setInterval(tick,40)}
+const pk=a=>a[Math.random()*a.length|0];
+function nz(t,f,q,g,d,type='bandpass',dst=SN.fx){const c=SN.c,s=c.createBufferSource();s.buffer=SN.n;const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const a=c.createGain();a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(g,t+Math.min(.01,d*.2));a.gain.exponentialRampToValueAtTime(.0006,t+d);s.connect(b);b.connect(a);a.connect(dst);s.start(t,Math.random()*1.4,d+.05);return b}
+function tn(t,f0,f1,g,d,type='sine',dst=SN.fx){const c=SN.c,o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d*.6);const a=c.createGain();a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(g,t+.005);a.gain.exponentialRampToValueAtTime(.0006,t+d);o.connect(a);a.connect(dst);o.start(t);o.stop(t+d+.05)}
+function pl_(n,t,g){const c=SN.c,s=c.createBufferSource();s.buffer=SN.ks[clamp(n,0,14)];const a=c.createGain();a.gain.value=g;s.connect(a);a.connect(SN.mus);const r=c.createGain();r.gain.value=.55;a.connect(r);r.connect(SN.rv);s.start(t)}
+const CH=[[0,4,7,10],[1,5,8,12],[-2,1,5,8],[0,4,7,12]];
+function tick(){const c=SN.c;if(c.state!='running')return;if(SN.t<c.currentTime-.3)SN.t=c.currentTime+.05;const st=60/116/4,L=SN.lv,M=SN.mus;while(SN.t<c.currentTime+.15){const i=SN.i%16,b=SN.i/16|0,t=SN.t+(i%2?st*.07:0);if(i==0&&b%2==0){const ch=CH[(b/2|0)%4];SN.root=ch[0];SN.os.forEach((o,k)=>o.frequency.setTargetAtTime(73.4*Math.pow(2,(ch[k%4]+(k>3?12:0))/12),t,.35))}
+  if(i==0)SN.mo=b%4==0||!SN.mo?[...Array(16)].map((_,k)=>Math.random()<(k%4==0?.8:k%2==0?.45:.16)?pk([0,2,4,4,5,6,7,8]):null):SN.mo;const m=SN.mo[i];if(m!=null&&(L>.12||i%8==0))pl_(m+(b%8>3?2:0),t,.20+.12*L);
+  if(L>.3){if(i==0||i==10&&b%2||i==7&&L>.7){tn(t,150,48,.62*Math.min(1,L*1.3),.26,'sine',M)}if(i==4||i==12){nz(t,2300,1.6,.28*L,.08,'bandpass',M);tn(t,760,560,.07,.06,'triangle',M)}if(i%2&&L>.55)nz(t,5200,2.2,.07*L*(Math.random()<.7?1:0),.045,'bandpass',M);if(i%4==2)tn(t,73.4*Math.pow(2,SN.root/12),73.4*Math.pow(2,SN.root/12),.26*L,.17,'triangle',M)}
+  SN.t+=st;SN.i++}}
+function sfx(n,v=0){const c=SN.c;if(!c||c.state!='running')return;const t=c.currentTime,r=Math.random;
+ if(n=='step'){const h=v==1;nz(t,h?520:900+r()*500,.9,.26,.06);nz(t+.012,v==2?3800:2600+r()*900,1.6,.10,.045);tn(t,120+r()*20,58,.20,.07);if(r()<.35)nz(t+.02,5200,1,.025,.1)}
+ else if(n=='jump'){nz(t,620,.8,.2,.12);nz(t+.03,1500,.7,.07,.28)}else if(n=='spring'){tn(t,120,420,.4,.25);nz(t,900,.8,.3,.12)}else if(n=='land'){const k=clamp(v/9,.3,1);tn(t,110,42,.5*k,.16);nz(t,1100,.8,.34*k,.1)}
+ else if(n=='hard'){tn(t,95,30,.9,.35);nz(t,700,.7,.6,.25);nz(t+.10,420,1.2,.30,.3)}else if(n=='roll'){tn(t,100,48,.4,.18);for(let i=0;i<5;i++)nz(t+i*.085,700+i*130,.8,.17,.11)}else if(n=='slide'){nz(t,1700,.6,.30,.75);nz(t,480,.6,.22,.6)}
+ else if(n=='vault'){nz(t,1500,1.2,.32,.06);tn(t,190,90,.24,.08);nz(t+.06,1100,.6,.12,.25)}else if(n=='mantle'||n=='climb'||n=='grab'){nz(t,1300,1.1,.3,.07);nz(t+.11,1000,1.1,.22,.08);nz(t+.05,560,1.6,.16,.22)}else if(n=='wall'){nz(t,800,.8,.28,.14)}else if(n=='kick'){nz(t,600,.8,.42,.11);tn(t,140,60,.35,.12)}
+ else if(n=='zip'){const b=nz(t,2600,7,.34,2.6);b.frequency.linearRampToValueAtTime(4600,t+2.2);nz(t,1300,1,.3,.08)}else if(n=='let'){nz(t,1700,.6,.16,.3)}else if(n=='bump'){tn(t,130,50,.6,.15);nz(t,900,.8,.35,.1)}else if(n=='soft'){nz(t,420,.6,.6,.35);tn(t,80,140,.3,.2)}
+ else if(n=='door'){tn(t,150,40,1,.3);nz(t,480,.7,.9,.18);nz(t+.05,2600,1,.3,.3);tn(t+.22,210,90,.35,.12)}else if(n=='gate'){[0,7,12,16].forEach((k,i)=>tn(t+i*.055,440*2**(k/12),440*2**(k/12),.16,.5))}else if(n=='tick'){tn(t,880,880,.22,.07,'square')}else if(n=='fall'){nz(t,900,.5,.45,.8)}else if(n=='birds'){for(let i=0;i<13;i++)nz(t+i*.045+r()*.03,1000+r()*900,1.4,.14*(1-i/16),.05)}}
+let brT=0;function sndFrame(dt,p,on,room){const c=SN.c;if(!c||!SN.wg)return;const t=c.currentTime,s=on?Math.hypot(p.vx,p.vy*.7,p.vz):0;SN.wg.gain.setTargetAtTime(clamp((s-5)/13)**1.6*.30*(room?.4:1),t,.12);SN.wf.frequency.setTargetAtTime(240+s*52,t,.15);SN.room.gain.setTargetAtTime(room?.55:.04,t,.2);SN.lv=damp(SN.lv,on?clamp(.15+p.m*.95):.05,.7,dt);SN.pf.frequency.setTargetAtTime(320+SN.lv*1700,t,.3);if(on){brT-=dt;if(brT<0){const k=clamp(p.m);brT=mix(1.5,.46,k);SN.bi=!SN.bi;nz(t,SN.bi?1500:900,1.1,.018+.05*k,SN.bi?.20:.27)}}}
+function sndVol(v){if(SN.out)SN.out.gain.setTargetAtTime(v?.85:0,SN.c.currentTime,.03)}function sndPause(v){if(SN.c)v?SN.c.suspend():SN.c.resume()}
