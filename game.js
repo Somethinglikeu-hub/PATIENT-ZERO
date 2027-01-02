@@ -252,7 +252,7 @@ function aim() {
   let best = null, bs = 1e9; for (const m of muts) if (foe(m)) { const d = hyp(m.x - P.x, m.z - P.z) - KIND[m.kind].r, a = gap(want, Math.atan2(m.x - P.x, m.z - P.z)); if (d > (st.sil === 'zipkin' && !isB() ? 3.9 : 2.9) || !level(m) || (!touch && a > 1.25 && d > .9)) continue; const s = d + a * 1.3 + (m.downT > 0 ? .4 : 0); if (s < bs) { bs = s; best = m; } }
   P.dir = best ? Math.atan2(best.x - P.x, best.z - P.z) : want; return best;
 }
-const GUARDTIP = 'Kalkanlı: önden işlemez. Vuruşu basılı tut, ağır vuruşla kır ya da arkasına dolan.';
+const GUARDTIP = LANG === 'tr' ? 'Kalkanı kırmak için vuruşu basılı tut.' : 'Hold attack to break the shield.';
 const guardUp = m => m.kind === 7 && m.sh > 0 && !(m.stun > 0) && !(m.downT > 0) && !(m.act && m.act.k !== 'bash' && m.act.t > m.act.wind * .55);
 function dropShield(m) { m.sh = 0; const a = Math.atan2(m.x - P.x, m.z - P.z); artMark('metal', m.x, m.z, a); if (m.R.shield) gib(m.R.shield, Math.sin(a + .6) * 4, Math.cos(a + .6) * 4); m.speed *= 1.45; }
 // a raised shield eats everything from the front except a heavy hit
@@ -1249,7 +1249,7 @@ const BIGWHIRL = { ...HIT.whirl, dmg: .18, push: 0 }; // for crowds: the big one
 function startWhirl(byMouse) { if (P.hid) return; if (isB()) return roar(); if (!ogr('girdap')) return; if (mode !== 'play' || !P.alive || P.fin || P.shd || P.hold || P.axe || P.whirl || P.grab || P.roll > 0 || winded(32)) return; st.sta -= 14; P.vl = 1; P.atk = null; P.aim = false; P.charge = 0; P.queue = false; P.whirl = { t: 0, h: .05, a: P.dir, m: !!byMouse }; st.seen.wh = (st.seen.wh || 0) + 1.5; count('dene_girdap'); snd.swing(); }
 function endWhirl() { const w = P.whirl; if (!w) return; P.whirl = null; P.chain2 = false; P.dir = w.a % TAU; mouse.down = false; if (P.rage >= 100) harvest(); else { P.restT = 1; P.atk = { k: 'spin', c: HIT.release, t: .1, hit: false }; snd.swing(); } if (w.t > .7) bossTrick('karga'); }
 let teachT = 0;
-function teachWhirl(dt) { if (!ogr('girdap')) return; if (isB() || (teachT -= dt) > 0 || P.whirl || st.sta < 40 || document.body.classList.contains('t')) return; teachT = .4; const n = +(st.seen.wh || 0), k = muts.filter(m => live(m) && m.st === 'chase' && hyp(m.x - P.x, m.z - P.z) < 3.4).length; if (n < 6 && (k > 1 || (P.rage >= 100 && k))) { st.seen.wh = n + 1; teachT = 9; word('V', P.x, P.y + 2.6, P.z, 1.3, '#7fd6d0', INK); say(P.rage >= 100 ? 'Öfke dolu! V\'yi basılı tut, bırak: HASAT' : 'Etrafın sarıldı! V\'yi basılı tut: GİRDAP', 3.2); } }
+function teachWhirl(dt) { if (!ogr('girdap')) return; if (isB() || (teachT -= dt) > 0 || P.whirl || st.sta < 40 || document.body.classList.contains('t')) return; teachT = .4; const n = +(st.seen.wh || 0), k = muts.filter(m => live(m) && m.st === 'chase' && hyp(m.x - P.x, m.z - P.z) < 3.4).length; if (n < 6 && (k > 1 || (P.rage >= 100 && k))) { st.seen.wh = n + 1; teachT = 9; say(P.rage >= 100 ? 'Öfke dolu! V\'yi basılı tut, bırak: HASAT' : 'Etrafın sarıldı! V\'yi basılı tut: GİRDAP', 3.2); } }
 function stepWhirl(dt, mx, mz, mv) {
   const w = P.whirl, hold = w.m ? mouse.down : keys.KeyV || joy.v; w.t += dt; st.sta = Math.max(0, st.sta - 31 * dt); const v = lerp(9, 16, Math.min(1, w.t / .8)), p0 = Math.floor(w.a / TAU); w.a += dt * v; if (Math.floor(w.a / TAU) !== p0) { snd.swing(); for (let i = 0; i < 3; i++) W.puffs.emit(P.x + Math.random() - .5, P.y + .1, P.z + Math.random() - .5, { vx: Math.random() * 4 - 2, vz: Math.random() * 4 - 2, vy: .8, r: .12, grow: .3, max: .5, col: '#a59a80' }); }
   const kas = sk('kasirga'), sp = T.walk * (kas ? 1.75 : 1.1) * mv; if (kas) for (const m of muts) if (foe(m) && !SOLID(m) && !m.node) { const dx = P.x - m.x, dz = P.z - m.z, d = hyp(dx, dz); if (d < 5.5 && d > 1.5) { m.vx += dx / d * 34 * dt; m.vz += dz / d * 34 * dt; } } P.x += mx * sp * dt; P.z += mz * sp * dt;
@@ -1304,7 +1304,7 @@ function flashTick(dt) {
 }
 
 /* ---- player notes: press B, write, copy everything in one go ---- */
-const VERSION = 30, errors = []; addEventListener('error', e => { if (errors.length < 8) errors.push(`${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})`); log('error', { m: errors[errors.length - 1] }); });
+const VERSION = 31, errors = []; addEventListener('error', e => { if (errors.length < 8) errors.push(`${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})`); log('error', { m: errors[errors.length - 1] }); });
 const notes = () => { try { return JSON.parse(localStorage.getItem('pz-notes')) || []; } catch (e) { return []; } }, keepNotes = n => { try { localStorage.setItem('pz-notes', JSON.stringify(n)); } catch (e) { } };
 let fpsNow = 0;
 const where = () => `v${VERSION} ${W.name} x${P.x.toFixed(0)} z${P.z.toFixed(0)}, ${arena ? 'prova dalga ' + arena.n : `gün ${st.day} saat ${Math.round(st.time * 100)}`}, can ${Math.round(st.hp)}, bulaşma ${Math.round(st.mut)}, ${Math.round(fpsNow)} fps`;
@@ -1530,7 +1530,7 @@ function updateArt(dt) {
   // patrol lights roll from red to blue instead of blinking; street lamps wake up at night
   if (W.blink && (W === city || W === district)) { const p = artFX.u.uPolice.value, i = 1 - .7 * (W.inD || 0); W.blink.color.set('#ff3a28').lerp(_c.set('#3a72ff'), p); W.blink.intensity = (.4 + .85 * night) * i; if (artReduced) W.lamp.intensity = .8 * i; W.lamp.intensity *= 1 + .9 * night; W.hemi.groundColor.set('#5d6660').lerp(_c.set('#2c3a4c'), night); }
   if (W === harbour) { if (W.cable && !artReduced) W.cable.rotation.z = .02 * Math.sin(t * 1.23); if (W.box && !lift && !artReduced) W.box.rotation.y = .1 * Math.sin(t * .5); W.fogK = 1; }
-  if (W === kok) { const f = fightK ? fightK.ph || 1 : 1, k = (artFX.phK = lerp(artFX.phK || 1, f, 1 - Math.exp(-1.4 * dt))), p = artFX.u.uPulse.value; W.hemi.color.set('#e8d0cc').lerp(_c.set('#ff8a7a'), (k - 1) * .3); W.hemi.intensity = .4 - .06 * (k - 1); W.a.color.set('#ff9a5a').lerp(_c.set('#ff3a2c'), (k - 1) * .45); W.a.intensity *= 1 + .25 * (k - 1) * p; if (W.open < .02) W.cage.scale.set(1 + .035 * p, 1 + .02 * p, 1 + .035 * p); }
+  if (W === kok) { const f = fightK ? fightK.ph || 1 : 1, k = (artFX.phK = lerp(artFX.phK || 1, f, 1 - Math.exp(-1.4 * dt))), p = artFX.u.uPulse.value; W.hemi.color.set('#bdcce0').lerp(_c.set('#ff8a7a'), (k - 1) * .22); W.hemi.intensity = .4 - .06 * (k - 1); W.a.color.set('#ff9a5a').lerp(_c.set('#ff3a2c'), (k - 1) * .45); W.a.intensity *= 1 + .25 * (k - 1) * p; if (W.open < .02) W.cage.scale.set(1 + .035 * p, 1 + .02 * p, 1 + .035 * p); }
   artFX.update({ dt, P, yaw, night, rain: W.rain && W.rain.visible ? 1 - .9 * (W.inD || 0) : 0, inside: roof, fuel: st.fuel, ray: !!st.ray, phase: fightK ? fightK.ph || 1 : 1, actors: near, tell: near.some(m => m.scr > 0) || muts.some(m => m.w === W && m.air > .2 && m.act && m.act.k === 'leap'), step: P.alive && P.roll <= 0 && !P.leap, run: P.sp > 3.4, hp: st.hp, beast: isB() });
   // lightning: one swell of light, then thunder
   if (sky && !roof && mode === 'play' && night > .5 && P.alive) { if ((boltIn -= dt) < 0) { boltIn = 17 + Math.random() * 22; if (artFX.bolt(P, yaw, (x, z) => near.some(m => hyp(m.x - x, m.z - z) < 2.5))) setTimeout(() => { noise(2.4, 95, .34, .5); noise(1.1, 240, .12, .6); }, 420 + Math.random() * 500); } }
@@ -1558,6 +1558,64 @@ function frame(now) {
   if (!frozen && !document.hidden && real < 200) { slow = lerp(slow, real, .04); fpsNow = 1000 / Math.max(1, slow); if (Q[W.name] === undefined) Q[W.name] = 1; if (ink.quality !== Q[W.name]) { ink.quality = Q[W.name]; frames = 0; slow = 20; resize(); } if (++frames > 90 && slow > 31 && ink.quality > (ink.phone ? .56 : .84)) { Q[W.name] = ink.quality * (ink.phone && slow > 45 ? .8 : .92); frames = 0; } }
   tick(dt);
 }
+// Reuse existing lights. The title and the blackout temporarily borrow lights from the scene.
+function sceneLight() {
+  if (frozen) return;
+  if (W === rural) {
+    const n = W.night || 0;
+    if (mode === 'title') {
+      W.sun.color.set('#bfcef2'); W.sun.intensity=.36;
+      W.hemi.color.set('#99bdec'); W.hemi.groundColor.set('#686781'); W.hemi.intensity=.24;
+      W.porch.intensity=2.65; W.scene.background.set('#495c72'); W.scene.fog.color.copy(W.scene.background);
+      W.fire.position.set(P.x+.9,2.35,P.z+1.3); W.fire.color.set('#ffdfb0');
+      W.fire.intensity=1.62; W.fire.distance=4.3;
+    } else {
+      W.fire.position.set(RURAL.wreck[0],2,RURAL.wreck[1]); W.fire.distance=9;
+      if (st.acil) {
+        W.hemi.intensity*=.72; W.sun.intensity*=.76;
+        W.fire.intensity=2.55+(artReduced ? 0 : .28*Math.sin(t*7.3));
+        if (!st.pistol && W.fen && W.pilot) {
+          const g=W.pilot.g.position;
+          W.fen.position.set(g.x-1,2.3,g.z+1.2); W.fen.target.position.set(g.x+.7,.03,g.z+.5);
+          W.fen.intensity=2.15;
+        }
+      } else if (!W.inR && !inHouse()) {
+        const day=1-n;
+        W.hemi.color.lerp(_c.set('#a7c3e3'),.48*day);
+        W.hemi.groundColor.lerp(_c.set('#798b93'),.68*day);
+        W.hemi.intensity*=1-.16*day; W.sun.intensity*=1-.10*day;
+        W.sun.color.lerp(_c.set('#ffebca'),.4*day);
+      }
+    }
+  } else if (W === shelter) {
+    const dim=!!hideN;
+    if (dim !== !!W.emergency) {
+      W.emergency=dim;
+      for (const l of [W.core,W.lab,W.lampL,W.red]) {
+        if (dim) l.homeLight={pos:l.position.clone(),color:l.color.clone(),distance:l.distance};
+        else { const a=l.homeLight; l.position.copy(a.pos); l.color.copy(a.color); l.distance=a.distance; }
+      }
+      if (dim) {
+        W.core.color.set('#8dbcea');
+        W.lab.position.set(-5.1,1.8,-1.8); W.lab.color.set('#87bbff'); W.lab.distance=5.3;
+        W.lampL.position.set(4.4,1.9,4.1); W.lampL.color.set('#8acaff'); W.lampL.distance=5.5;
+        W.red.position.set(-4.5,1.8,5.4); W.red.distance=6;
+      }
+    }
+    if (dim) {
+      W.hemi.color.set('#7eaaed'); W.hemi.intensity=.24;
+      W.lab.intensity=.86; W.lampL.intensity=1.22;
+      W.red.intensity=.97+(artReduced?0:.13*Math.sin(t*2));
+    }
+  } else if ((W===city || W===district || W===harbour) && !(W.inD>.5)) {
+    const dock=W===harbour;
+    W.hemi.color.lerp(_c.set(dock?'#78b6b7':'#9eb2d4'),dock ? .42 : .28);
+    W.hemi.intensity*=dock ? .87 : .91;
+    W.sun.color.set(dock?'#ffe2ae':'#d5e3ff');
+    if (dock) { W.lamp.color.set('#ffb45a'); W.lamp.intensity*=1.4; }
+    else W.blink.intensity*=1.35;
+  }
+}
 function tick(dt) {
   soundBed(dt);
   if (mode === 'flash' && film) return flashTick(dt);
@@ -1570,6 +1628,7 @@ function tick(dt) {
   if (!artReduced) WIND.value = t;
   if (W.flames) W.flames.tick(t, W.fogView);
   updateArt(dt);
+  sceneLight();
   const tint=ink.u.grade.value;
   tint.set(1,1,1);
   ink.u.midnight.value = mode==='title' ? 0 : (W===rural||W===tarla ? W.night||0 : urban() && W!==metro ? .46*(W.night||0) : 0);
@@ -1578,9 +1637,10 @@ function tick(dt) {
     else if(W===metro) { const k = clamp((artFX ? artFX.pow || 0 : 0) * 1.4 - .5, 0, 1); tint.set(lerp(1.04,1.02,k),lerp(.93,1.01,k),lerp(.92,1,k)); }
     else if(W===harbour) tint.set(.86,.98,1.02).multiplyScalar(.96);
     else if(W===island) tint.set(1.09,1.12,.97);
-    else if(W===kok) tint.set(1.06,.90,.92).multiplyScalar(.95);
+    else if(W===kok) tint.set(1.015,.975,1.04).multiplyScalar(.95);
+    else if(W===shelter && hideN) tint.set(.86,.99,1.13);
     else if(W===shelter && st.fuel>0) tint.set(1.045,1,.90);
-    else if((W===rural||W===tarla) && !frozen) { const n = W.night||0; tint.set(lerp(1.03,1,n),lerp(.985,1,n),lerp(.90,1,n)); }
+    else if((W===rural||W===tarla) && !frozen) { const n = W.night||0; tint.set(lerp(.97,1,n),lerp(.99,1,n),1); }
     if (!frozen && artFlash > 0) { tint.multiplyScalar(1 + .16 * artFlash); ink.u.midnight.value *= 1 - .25 * artFlash; }
   }
   ui(dt);
@@ -1726,11 +1786,14 @@ function readPage() { const n = pageN(); if (n < 0) return; SES.play('page', { v
 function newThings() {
   // two big crowns hid the wreck from the camera: same trees, same numbers, a few steps aside
   for (const [ax, az, nx, nz] of [[-70.7, 22.2, -77.5, 33.5], [-82.5, 21.8, -89, 20]]) { const q = rural.trees.find(q => !q.deco && hyp(q.x - ax, q.z - az) < .3), o = rural.things.find(o => o.tree === q); if (!q || !o) continue; q.g.position.x += nx - q.x; q.g.position.z += nz - q.z; q.x = q.solid.x = o.x = nx; q.z = q.solid.z = o.z = nz; }
-  const b = new Builder(), g = new THREE.Group(), [x, z] = KAZA.tab, S = '#4f5b47', D = '#2b2f2c'; g.position.set(x, 0, z); g.rotation.y = 2.1;
+  const b = new Builder(), g = new THREE.Group(), [x, z] = KAZA.tab, S = '#4f5b47', D = '#2b2f2c'; g.position.set(x, 0, z); g.rotation.y = .34;
   b.box(.62, .3, .78, 'cloth', S, [0, .17, 0], [.05, 0, .1]).box(.5, .12, .5, 'flat', '#c98a2c', [0, .32, -.04], [.05, 0, .1]).ball(.23, 'metal', '#d9d3bd', [.06, .24, .62], [1, .95, 1.08]).box(.3, .1, .2, 'flat', D, [.1, .3, .77], [.5, .1, 0]);
   for (const s of [-1, 1]) b.cyl(.1, .13, .62, 'cloth', S, [s * .17, .13, -.68], [Math.PI / 2, 0, s * .16], 9).cyl(.09, .1, .46, 'cloth', '#434e3c', [s * .27, .11, -1.16], [Math.PI / 2, 0, s * .3], 9).box(.14, .15, .28, 'flat', D, [s * .36, .09, -1.44], [0, s * .3, 0]);
   b.cyl(.075, .1, .7, 'cloth', S, [.56, .1, .42], [Math.PI / 2, 0, -.95], 9).ball(.085, 'flat', '#c99a7a', [.88, .08, .66]).cyl(.075, .1, .6, 'cloth', S, [-.48, .1, .1], [Math.PI / 2, 0, .5], 9).ball(.08, 'flat', '#c99a7a', [-.64, .07, -.2]); g.add(b.done());
-  const q = new Builder(); q.box(.09, .07, .36, 'flat', '#1a1c1d', [1, .09, .78], [0, .7, 0]).box(.07, .07, .16, 'flat', '#5e4632', [.9, .08, .7], [0, 2.1, 0]); const gun = new THREE.Group(); gun.add(q.done()); g.add(gun); rural.scene.add(g); rural.pilot = { g, gun };
+  const q = new Builder(); q.box(.09, .07, .36, 'flat', '#1a1c1d', [1, .09, .78], [0, .7, 0]).box(.07, .07, .16, 'flat', '#5e4632', [.9, .08, .7], [0, 2.1, 0]); // Angle the pistol into open ground and pick up the edge in the firelight.
+  q.box(.038,.018,.31,'glow','#ffe5af',[1,.134,.78],[0,.7,0]);
+  const gun = new THREE.Group(); gun.scale.setScalar(1.32); gun.position.set(-.29,.022,-.22);
+  gun.add(q.done()); g.add(gun); rural.scene.add(g); rural.pilot = { g, gun };
   const pud = new THREE.Mesh(new THREE.CircleGeometry(.9, 22), new THREE.MeshBasicMaterial({ color: new THREE.Color('#2a1216').convertSRGBToLinear(), transparent: true, opacity: .75, depthWrite: false })); pud.rotation.x = -Math.PI / 2; pud.scale.set(1.2, .8, 1); pud.position.set(x + .2, .035, z); rural.scene.add(pud);
   rural.things.push({ type: 'ptab', x, z, r: 1.7, label: 'Pilotun tabancasını al', hold: .55, done: true });
   const a = rad(185), d = 6.7, px = Math.sin(a) * d, pz = Math.cos(a) * d, e = new Builder(); e.box(.62, .5, .5, 'wood', '#7d5a3c', [0, .25, 0]).box(.7, .06, .58, 'wood', '#8d6b44', [0, .53, 0]); const box = new THREE.Group(); box.position.set(px, 0, pz); box.rotation.y = a; box.add(e.done()); shelter.scene.add(box); shelter.solids.push({ x: px, z: pz, r: .45 });
@@ -1763,7 +1826,16 @@ function calmUI(dt) {
   const h = $('#hud'), pn = mode === 'panel' || mode === 'flash'; if (h._pn !== pn) { h._pn = pn; h.classList.toggle('pn', pn); }
   const fight = arena || st.raid || st.acil || P.grab || hideN || muts.some(m => live(m) && !m.gone && (m.st === 'chase' || m.act) && hyp(m.x - P.x, m.z - P.z) < 14), low = st.hp < 90 || st.food < 35 || st.mut > 55 || st.sta < 55 || (P.rage || 0) > 15 || isB(); calmT = fight || low ? 0 : calmT + dt;
   const b = [st.wood, st.scrap, st.herb, st.berry, st.bottle, st.band, st.med, st.molo, st.igne].join(); if (b !== lastBag) { lastBag = b; bagT = 6; } if (fight || low || W === shelter || W === floor2 || W === floor3) bagT = Math.max(bagT, 3); bagT -= dt;
-  const hd = !!P.hid; if (h._d !== hd) { h._d = hd; document.body.classList.toggle('hid', hd); $('#bD').textContent = TR(hd ? 'Nefes' : 'Kaç'); } const q = calmT > 5, r = bagT <= 0; if (h._q !== q) { h._q = q; h.classList.toggle('sakin', q); } if (h._r !== r) { h._r = r; h.classList.toggle('bos', r); }
+  // Keep the centre free for the chase, the player's hands and the interaction prompt.
+  const visual = hideN ? 'blackout' : st.acil === 1 && !st.pistol ? 'wreck' : fight && !arena ? 'combat' : '';
+  if (h._visual !== visual) { h._visual=visual; document.body.dataset.view=visual; }
+  const hd = !!P.hid; if (h._d !== hd) { h._d = hd; document.body.classList.toggle('hid', hd); $('#bD').textContent = TR(hd ? 'Nefes' : 'Kaç');
+    if (hideN && hd) {
+      const p=$('#ders p');
+      if (p) p.textContent = breathHint();
+      if (dersT<=0 && !hideN.briefed) say(breathHint(),3.4);
+      hideN.briefed=true;
+    } else if (hideN && $('#ders p')) $('#ders p').textContent=hideHint(); } const q = calmT > 5, r = bagT <= 0; if (h._q !== q) { h._q = q; h.classList.toggle('sakin', q); } if (h._r !== r) { h._r = r; h.classList.toggle('bos', r); }
 }
 
 /* ---- enemies with something to do before they see you ---- */
@@ -1791,7 +1863,7 @@ function nightLight(dt) {
   if (frozen || mode === 'title' || mode === 'flash') { if (W.fen) W.fen.intensity = 0; return; } const open = W === rural || W === tarla, n = W.night || 0;
   if (open) {
     if (!W.fen) { const L = W.fen = new THREE.SpotLight('#ffe9b8', 0, 21, .6, .5, .9); W.scene.add(L, L.target); } const s = Math.sin(P.dir), c = Math.cos(P.dir); W.fen.position.set(P.x + s * .4, P.y + 1.55, P.z + c * .4); W.fen.target.position.set(P.x + s * 5, P.y + .2, P.z + c * 5); const k = st.acil ? .35 : 1;
-    W.fen.intensity = W.lampOn === false || isB() || st.acil ? 0 : 3.9 * clamp(n * 1.5 - .2, 0, 1) * (Math.sin(t * 31) > .99 ? .5 : 1); W.hemi.intensity *= 1 - .5 * n * k; W.sun.intensity *= 1 - .45 * n * k; if (W.scene.fog && !(W.inD > .5)) { W.scene.fog.near = lerp(34, 22, n * k); W.scene.fog.far = lerp(78, 50, n * k); W.scene.background.lerp(_c.set('#0f171d'), n * .55 * k); W.scene.fog.color.copy(W.scene.background); }
+    W.fen.intensity = W.lampOn === false || isB() || st.acil ? 0 : 3.05 * clamp(n * 1.5 - .2, 0, 1) * (Math.sin(t * 31) > .99 ? .5 : 1); W.hemi.intensity *= 1 - .5 * n * k; W.sun.intensity *= 1 - .45 * n * k; if (W.scene.fog && !(W.inD > .5)) { W.scene.fog.near = lerp(34, 22, n * k); W.scene.fog.far = lerp(78, 50, n * k); W.scene.background.lerp(_c.set('#0f171d'), n * .55 * k); W.scene.fog.color.copy(W.scene.background); }
     if (n > .8 && !st.acil && !st.seen.fnr) { st.seen.fnr = 1; say(isT() ? 'Karanlık çöktü. Feneri lamba düğmesiyle aç kapa.' : 'Karanlık çöktü. L: fener.', 3.5); }
   } else if ((W === city || W === district || W === harbour) && !(W.inD > .5)) { W.hemi.intensity *= 1 - .34 * n; W.sun.intensity *= 1 - .3 * n; }
   if (W === shelter && hideN) { W.hemi.intensity = .3; if (W.core) W.core.intensity = .16 + Math.sin(t * 9) * .04; W.red.intensity = .16 + .1 * Math.sin(t * 2.2); }
@@ -1842,8 +1914,16 @@ function quietNear() { const S = (W.spawns || [...(W.spots || []), ...(W.koy || 
 /* ---- a night with him inside: no fight, only hiding ---- */
 let hideN = null;
 const HIDE = [[60, 6, 'Yatağın altına gir'], [248, 6.5, 'Dolabın arkasına gir'], [305, 6.2, 'Varillerin arkasına çök']];
+function hideHint() {
+  if (isT()) return LANG==='tr' ? 'Saklanmak için Kullan’a dokun.' : 'Tap Use to hide.';
+  return LANG==='tr' ? 'Yatak, dolap veya varil seç.' : 'Choose a bed, locker or barrel.';
+}
+function breathHint() {
+  const key = isT() ? TR('Nefes') : KT('Space');
+  return LANG==='tr' ? 'Dinlerken nefesini tut ('+key+').' : 'When it listens, press '+key+' to hold your breath.';
+}
 function startHide() {
-  st.time = .97; nightT = 0; hideN = { t: 0, T: 58, i: 0, hits: 0 }; clearMuts(shelter); for (const o of shelter.things) if (o.type === 'sakl') o.done = false; const d = shelter.doors[1], a = rad(d.deg), m = quietIn(Math.sin(a) * 9.6, Math.cos(a) * 9.6, { st: 'chase' }); m.R.root.visible = false; hideN.m = m; hideN.wait = 9; if (denizR) denizR.root.visible = false; curShow(false); snd.knock(); setTimeout(() => SES.play('hunter', { v: .7 }), 1500); say('Işıklar söndü. Kapıda o var. Saklan!', 5); dersCh({ n: 'Saklan', k: 'E', s: 'Yatak, dolap ya da varil: E ile gir. O eğilip dinlerse Space ile nefesini tut.', t: 'Yatak, dolap ya da varil: Kullan ile gir. O eğilip dinlerse Kaç ile nefesini tut.' }, 9);
+  st.time = .97; nightT = 0; hideN = { t: 0, T: 58, i: 0, hits: 0 }; clearMuts(shelter); for (const o of shelter.things) if (o.type === 'sakl') o.done = false; const d = shelter.doors[1], a = rad(d.deg), m = quietIn(Math.sin(a) * 9.6, Math.cos(a) * 9.6, { st: 'chase' }); m.R.root.visible = false; hideN.m = m; hideN.wait = 9; if (denizR) denizR.root.visible = false; curShow(false); snd.knock(); setTimeout(() => SES.play('hunter', { v: .7 }), 1500); say('Işıklar söndü. Kapıda o var. Saklan!', 5); dersCh({ n: 'Saklan', k: 'E', s: hideHint(), t: hideHint() }, 9);
 }
 function hideAct(o) { if (!hideN) return; P.hid = { x: P.x, z: P.z, o, t: 0 }; P.nef = 0; hero.root.visible = false; snd.pick(); const m = hideN.m; if (m && !m.gone && hideN.wait <= 0 && hyp(m.x - P.x, m.z - P.z) < 6.5 && gap(m.dir, Math.atan2(P.x - m.x, P.z - m.z)) < 1.1 && !(m.knee > 0)) { hideN.saw = 1; } }
 function hideOut(pull) { const h = P.hid; if (!h) return; P.hid = null; hero.root.visible = true; P.x = h.x; P.z = h.z; if (pull) { hideN.hits++; word('BULDU!', P.x, P.y + 2.4, P.z, 1.3, '#e0472c'); SES.play('sting', { v: .9 }) || snd.bang(); P.inv = 0; hitMe(26, hideN.m, 12); } }
@@ -1864,7 +1944,7 @@ function stepHunt2(m, dt, d, a) {
 function stepHideN(dt) {
   const H = hideN; if (!H) return; st.time = .97; if (W !== shelter) { endHide(); return; } H.t += dt; if (H.wait > 0) { H.wait -= dt; if (H.wait <= 0) { snd.door ? snd.door() : snd.bang(); snd.bang(); shake = .7; const a = rad(shelter.doors[1].deg); H.m.x = Math.sin(a) * 7.6; H.m.z = Math.cos(a) * 7.6; H.m.dir = a + Math.PI; H.m.to = null; } } if (H.t > H.T && P.alive && !(H.m.act) && !(H.m.see > 0)) { quietGone(H.m); const h = H.hits; if (P.hid) hideOut(); endHide(); st.scrap += h ? 4 : 10; st.igne += h ? 0 : 1; say(h ? 'Gitti. Bu sefer. +4 hurda' : 'Seni hiç bulamadı. Ardında düşürdükleri: +10 hurda, +1 iğne', 5); setTimeout(() => { if (W === shelter && P.alive && mode === 'play') morning(); }, 2200); }
 }
-function endHide() { hideN = null; P.hid = null; hero.root.visible = true; for (const o of shelter.things) if (o.type === 'sakl') o.done = true; for (const m of muts) if (m.kind === 14 && !m.gone) quietGone(m); syncDeniz(); curShow(true); }
+function endHide() { dersT=0; $('#ders').classList.remove('on'); hideN = null; P.hid = null; hero.root.visible = true; for (const o of shelter.things) if (o.type === 'sakl') o.done = true; for (const m of muts) if (m.kind === 14 && !m.gone) quietGone(m); syncDeniz(); curShow(true); }
 
 /* ---- people who can still be saved ---- */
 const KUR = {
@@ -2228,7 +2308,7 @@ async function boot() {
   try { ink = new InkRenderer(cv); } catch (e) { $('#new').textContent = 'WebGL açılamadı'; return; }
   if (ink.phone) { touchOn(); $('#film small').textContent = 'Geçmek için dokun'; $('#bE').textContent = 'Kullan'; $('#mb').textContent = 'Harita'; $('#nb').textContent = 'Not'; } let pct = 0; const step = async () => { pct += 14; $('#new').textContent = `Yükleniyor %${Math.min(99, pct)}`; await new Promise(r => setTimeout(r, 16)); }; await step(); makeTextures(); makeMaterials(); makeCharMaterial(); await step(); cam = new THREE.PerspectiveCamera(30, 1, 1, 160); rural = makeRural(); addBridge(rural); addFarm(rural, FARM); await step(); shelter = makeShelter(); await step(); city = makeCity(); addCityPlaces(city); extendCity(city); raiseCity(city); await step(); floor2 = makeFloor2(); district = makeDistrict(); addSquarePlaces(district); raiseSquare(district); await step(); floor3 = makeFloor3(); makeSoldier(); addBarrels(rural, [[9.2, 5.6, 1], [1.2, 9.4, 1], [7.4, 12.2, 1], [-12.6, 9.2]]); addBarrels(city, [[-14.5, 4.6], [5.4, 4.7], [9.4, -5.4], [18.4, 4.4], [23.2, -5]]); addBarrels(district, [[-10.6, 7.6], [1.2, 9.6], [8.6, 10.4], [15.4, 5.4], [-19.6, 5.4], [25.4, 6.6]]); dressRural(rural, FARM); dressCity(city); dressSquare(district); await step(); growCity(city); moreBarrels(city); await step(); growSquare(district); moreBarrels(district); await step(); { const x = -20.6, z = -15.4, b = new Builder(); for (const q of [-1.3, 1.3]) b.box(.18, 2.7, .18, 'wood', '#6d5338', [x + q * .8, 1.35, z - q * .6]); b.box(3, .16, .16, 'wood', '#6d5338', [x, 2.6, z], [0, .64, .04]).box(1.5, .5, .06, 'wood', '#8d6b44', [x, 2.25, z + .03], [0, .64, -.05]); rural.scene.add(b.done()); const n = sign(1.4, .42, signText('#8d6b44', INK, ['BÜYÜK TARLA'])); n.position.set(x + .05, 2.25, z + .09); n.rotation.y = .64; rural.scene.add(n); rural.solids = rural.solids.filter(o => !(o.r && hyp(o.x - x, o.z - z) < o.r + 1.3)); rural.things.push({ type: 'tarla', x, z, r: 2, label: 'Büyük tarlaya geç', hold: 0 }); addHill(rural); growRural(rural); moreBarrels(rural); resetBarrels(); } shelter.things.push({ type: 'sok', x: Math.sin(rad(120)) * 3, z: Math.cos(rad(120)) * 3, r: 1.2, hold: .6, done: true }, { type: 'core', x: Math.sin(rad(45)) * 3.1, z: Math.cos(rad(45)) * 3.1, r: 1.35, hold: .28 }); hero = humanR = makeHero();
   makeTrail();
-  go(rural, 2.6, 5.1, rad(22)); resize(); portrait(); const b = $('#new'); b.textContent = 'Yeni oyun'; b.onclick = opening; $('#lang').textContent = LANG === 'tr' ? 'English' : 'Türkçe'; $('#lang').onclick = () => setLang(LANG === 'tr' ? 'en' : 'tr'); $('#lang').style.display = ''; $('#arena').onclick = arenaMenu; $('#ayar').onclick = settings; $('#ayar').style.display = ''; newThings(); newThings30(); applySets(); $('#sb').onclick = e => { e.currentTarget.blur(); if (mode === 'play') skillPanel(); }; $('#bZ').addEventListener('pointerdown', layTrap); $('#arena').style.display = ''; await pullSaves(); const s = load(); if (s) { $('#cont').style.display = ''; $('#cont').innerHTML = `Devam et<small>${s.day}. gün, ${PLACE[s.pos ? s.pos.w : 'shelter']}</small>`; $('#cont').onclick = () => begin(load()); } if (SLOTS.some(readSlot)) { $('#slots').style.display = ''; $('#slots').onclick = () => loadMenu('title'); }
+  go(rural, 2.6, 5.1, rad(22)); resize(); portrait(); const b = $('#new'); b.textContent = 'Yeni oyun'; b.onclick = opening; $('#lang').textContent = LANG === 'tr' ? 'English' : 'Türkçe'; $('#lang').onclick = () => setLang(LANG === 'tr' ? 'en' : 'tr'); $('#lang').style.display = ''; $('#arena').onclick = arenaMenu; $('#ayar').onclick = settings; $('#ayar').style.display = ''; newThings(); newThings30(); applySets(); $('#sb').onclick = e => { e.currentTarget.blur(); if (mode === 'play') skillPanel(); }; $('#bZ').addEventListener('pointerdown', layTrap); $('#arena').style.display = ''; await pullSaves(); const s = load(); $('#title').classList.toggle('has-save',!!s); if (s) { $('#cont').style.display = ''; $('#cont').innerHTML = `Devam et<small>${s.day}. gün, ${PLACE[s.pos ? s.pos.w : 'shelter']}</small>`; $('#cont').onclick = () => begin(load()); } if (SLOTS.some(readSlot)) { $('#slots').style.display = ''; $('#slots').onclick = () => loadMenu('title'); }
   requestAnimationFrame(n => { last = n; frame(n); }); for (const e of ['pointerup', 'keydown']) addEventListener(e, () => { if (mode === 'title') { audio(); ac && ac.state === 'suspended' && ac.resume(); } }); window.PZ.ready = true; if (new URLSearchParams(location.search).get('counterplay')==='1') cpMenu(); SES.prefetch([...SCENES.intro.flatMap(s => (s.vo || []).map(v => v[0])), 'D4', 'crash', 'heli', 'drone', ...SES.FX, 'forest', 'bunker']);
 }
 boot();

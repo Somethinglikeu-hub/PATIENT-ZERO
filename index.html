@@ -160,6 +160,83 @@ body.t #touch #bZ{font-size:12.5px!important;letter-spacing:-.02em}@media(max-he
 .p-ortak .tier::after{display:none}#panel:has(.skmain)>button{display:inline-block;width:auto;margin:7px 8px 0 0;min-height:40px;padding:4px 14px}#panel .skinfo canvas{position:static;inset:auto;width:100%;height:auto;display:block;background:#efe7cf;border:3px solid var(--ink)}.skinfo h3{margin:8px 0 2px;font:700 36px/1 "Amatic SC",sans-serif}#panel .skinfo p{margin:3px 0;font-size:18px;line-height:1.22}.skinfo p.got{font-weight:700}.skinfo em{font-style:normal;font-weight:700}#panel .skinfo .learn{width:100%!important;margin-top:8px!important;min-height:44px!important;background:var(--amber)}#panel .skinfo .learn:disabled{background:#cdc3a3}#panel:has(.skmain){max-height:97%;padding:12px 20px}#panel:has(.skmain) h2{margin:0 0 4px}#panel:has(.skmain) .wild{margin-top:9px}
 @media(max-width:620px){body.t #bG{right:262px!important;bottom:318px!important}}body.t #bS{font-size:13px!important;letter-spacing:-.02em}@media(max-width:760px){#panel .sn{padding:5px 7px!important;column-gap:5px}.sn b{font-size:16px}.skmain{grid-template-columns:1fr}#panel .sn{flex-basis:44%}#panel .skinfo canvas{max-height:130px;width:auto;margin:auto}}@media(max-height:520px){#panel .skinfo canvas{max-height:96px;width:auto;margin:auto}#panel .sn{min-height:42px!important}.tier{padding-bottom:9px}}
 </style>
+<style>
+/* v31 | The title is a dusk scene. Keep the hand-drawn type and a single paper action. */
+#title{background:linear-gradient(90deg,#0b101afc,#0b101ad9 19%,transparent 56%);color:#f8edd5;gap:clamp(3px,.8vh,10px);padding:3vh 6vw;overflow-y:auto;justify-content:safe center}
+#title h1{font-size:clamp(56px,16vh,144px);letter-spacing:1px;transform:rotate(-3deg);transform-origin:left bottom;margin:0 0 11px}
+#title .keys{display:none}
+#title p,#title .go{background:none;box-shadow:none;color:#f4e5cc;border:0;padding:0;text-align:left;text-shadow:0 1px 3px #10171e;margin:0;min-height:35px}
+#title p{color:#dedacf;font-size:19px;max-width:min(270px,42vw);line-height:1.22;margin:6px 0 16px}
+#title .go{font-size:22px;flex-shrink:0}
+#title .go:hover,#title .go:focus-visible{color:#ffbf74}
+#title #cont,#title:not(.has-save) #new{background:#f4e5cc;color:#17140f;text-shadow:none;width:214px;padding:7px 14px;box-shadow:5px 4px 0 #a53826;margin:0 0 9px;transform:rotate(-1.5deg);font-size:25px}
+#title #cont small{display:block;font-size:16px}
+#title #cont:hover,#title:not(.has-save) #new:hover{background:#ffd992}
+#title #lang{font-size:17px;color:#dcc59e;margin:0;padding:0;min-height:34px}
+#title .tip{font-size:16px;margin:5px 0}
+@media(max-width:620px){
+ #title{background:linear-gradient(105deg,#0b101af7,#0b101aa6 40%,transparent 78%);justify-content:flex-start;padding-top:6vh}
+ #title h1{font-size:clamp(58px,19vw,94px)}#title p{max-width:70vw}
+ #title .go{width:48vw;font-size:20px}#title #cont,#title:not(.has-save) #new{width:48vw;font-size:22px}
+}
+@media(max-height:685px){
+ #title{gap:3px;padding-block:10px}#title h1{font-size:clamp(44px,13vh,80px);margin:0 0 6px}
+ #title h1 br{display:none}#title h1{word-spacing:.05em}
+ #title p{font-size:16px;margin:2px 0 8px}#title .go{font-size:19px;min-height:32px;margin:0}
+ #title #cont,#title:not(.has-save) #new{padding:4px 10px;font-size:21px;margin-bottom:6px}
+ #title.has-save .tip{display:none}
+}
+@media(max-height:455px){#title p,#title .tip,body.t #title .tip{display:none}#title h1{font-size:44px}#title #cont small{font-size:14px}}
+@media(max-height:350px){#title{gap:1px}#title h1{font-size:36px}#title .go,#title #lang{min-height:26px}}
+/* A quiet first shot, short fight captions, and a clear view of the hiding spot. */
+#say{background:#0e141bec;border:0;border-left:3px solid #e3a04f;padding:7px 13px;line-height:1.2}
+body:not(.t)[data-view]:not([data-view=""]) #say{bottom:6%;max-width:min(42vw,560px);font-size:18px}
+body:not(.t)[data-view=combat] #keys span:not(.hot){opacity:.65}
+body[data-view=wreck] :is(#day,#sb,#saved),body:not(.t)[data-view=wreck] :is(#bag,#side){display:none!important}
+body:not(.t)[data-view=wreck] #keys span:not(.hot){display:none}
+body[data-view=blackout] :is(#day,#yakit),body.hid[data-view=blackout] :is(#side,#bag,#sb,#nb,#mb){display:none!important}
+body[data-view=blackout]:not(.hid) :is(#bag,#side,#bK,#bV,#bN,#bS,#bA,#bZ,#bG,#nb,#mb,#sb){opacity:.52}
+body[data-view=blackout]:not(.hid) :is(#bag,#side,#bK,#bV,#bN,#bS,#bA,#bZ,#bG,#nb,#mb,#sb):is(:active,:focus-within,:hover){opacity:1}
+body:not(.t)[data-view=blackout] #keys span:not(.hot){opacity:.52}
+body.t[data-view=blackout]:not(.hid) #ders{right:132px;max-width:32vw}
+body[data-view=blackout] #ders{width:auto;max-width:32vw;top:18px;right:18px;left:auto;transform:none;background:#111923ed;border:0;border-left:3px solid #a8d4e6;box-shadow:none;color:#f2e7ce}
+body[data-view=blackout] #ders small,body.t[data-view=blackout] #ders h3,body.hid[data-view=blackout] #ders h3{display:none}
+body[data-view=blackout] #ders h3{font-size:18px}body[data-view=blackout] #ders kbd{background:#efe7cf;color:#12171a;font-size:16px}
+body[data-view=blackout] #ask{top:39%!important;left:50%!important}
+body.t[data-view=blackout] #ders{max-width:46vw}
+@media(min-width:621px) and (max-height:520px){
+ body.t[data-view] #say{top:auto;bottom:16px;width:fit-content;max-width:43vw;font-size:16px}
+ body.t:is([data-view=combat],[data-view=wreck],[data-view=blackout]) #side{bottom:auto;top:14px;left:43%;right:auto;scale:.8;transform-origin:left top}
+ body.t[data-view=blackout]:not(.hid) #side{top:76px}
+ body.t[data-view=blackout]:not(.hid) #ders{right:148px;max-width:35vw}
+ body.t[data-view=blackout]:not(.hid) #goal{max-width:38vw}
+ body.t[data-view=blackout] #vit{scale:.65;transform-origin:left bottom}
+ body.t[data-view=blackout] #goal{max-width:43vw}
+ body.t[data-view=blackout] #ask{top:40%!important}
+}
+@media(max-width:620px){
+ body.t[data-view=blackout] #ders,body.t[data-view=blackout]:not(.hid) #ders{left:12px;right:auto;top:144px;max-width:72vw}
+ body.t[data-view=blackout] #say{top:25%;bottom:auto;max-width:92vw;width:max-content;font-size:16px}
+ body.t[data-view=blackout] #ask{top:37%!important}
+}
+@media(max-width:1024px) and (min-width:621px){
+ body:not(.t)[data-view]:not([data-view=""]) #say{bottom:16%;max-width:55vw}
+}
+/* When the day dial is gone its corner belongs to the touch shortcuts. */
+@media(min-width:621px) {
+ body.t:is([data-view=blackout],[data-view=wreck]) :is(#mb,#nb,#sb){right:14px!important}
+ body.t[data-view=blackout]:not(.hid) #ders{right:106px;max-width:38vw}
+ body.t[data-view=blackout]:not(.hid) #side{left:auto;right:128px;transform-origin:right top}
+}
+@media(max-width:620px){
+ body.t[data-view=blackout]:not(.hid) #say{left:12px;transform:none;max-width:calc(100vw - 112px);top:202px;font-size:15px;padding:4px 8px}
+ body.t[data-view=blackout]:not(.hid) #ask{top:max(38%,295px)!important}
+ body.t[data-view=blackout].hid #ders{top:88px}
+ body.t[data-view=blackout].hid #say{top:175px}
+}
+
+
+</style>
 </head>
 <body class="menu">
 <canvas id="c"></canvas>
@@ -185,7 +262,7 @@ body.t #touch #bZ{font-size:12.5px!important;letter-spacing:-.02em}@media(max-he
 <div id="touch"><div id="stick"><b></b></div>
   <button id="bA" style="right:20px;bottom:196px;width:80px;height:80px">Vur</button><button id="bE" style="right:112px;bottom:180px">E</button><button id="bD" style="right:28px;bottom:288px">Kaç</button><button id="bS" style="right:180px;bottom:330px;width:58px;height:58px;display:none">Pala</button><button id="bG" style="right:262px;bottom:228px;width:58px;height:58px;display:none">Al</button><button id="bK" style="right:112px;bottom:330px;width:58px;height:58px">Tekme</button><button id="bV" style="right:190px;bottom:180px;width:62px;height:62px">Girdap</button><button id="bN" style="right:28px;bottom:368px;width:62px;height:62px;display:none">Nişan</button><button id="bR" style="right:112px;bottom:264px;width:54px;height:54px">↻</button><button id="bZ" style="right:190px;bottom:250px;width:54px;height:54px;font-size:15px;display:none">Tuzak</button></div>
 <div id="title">
-  <h1 lang="en">Patient<br>Zero</h1>
+  <h1 lang="en">Patient <br>Zero</h1>
   <p class="cap">Geceyi atlat, insan kal. Helikopter düştü ve kim olduğunu hatırlamıyorsun.</p>
   <button class="go" id="cont" style="display:none">Devam et</button>
   <button class="go" id="new">Yükleniyor…</button>
@@ -200,26 +277,26 @@ body.t #touch #bZ{font-size:12.5px!important;letter-spacing:-.02em}@media(max-he
 <div class="panel cap" id="panel"></div>
 <div id="film"><p></p><small>Geçmek için bir tuşa bas</small></div>
 <div id="fade"></div>
-<script src="lang.js?v=303"></script>
+<script src="lang.js?v=310"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="ses.js?v=303"></script>
-<script src="engine.js?v=303"></script>
-<script src="grafik.js?v=303"></script>
-<script src="characters.js?v=303"></script>
-<script src="arazi.js?v=303"></script><script src="world.js?v=303"></script>
-<script src="city.js?v=303"></script>
-<script src="harbour.js?v=303"></script>
-<script src="places.js?v=303"></script>
-<script src="details.js?v=303"></script>
-<script src="flash.js?v=303"></script>
-<script src="district.js?v=303"></script>
-<script src="intro.js?v=303"></script>
-<script src="yetenek.js?v=303"></script><script src="canavar.js?v=303"></script><script src="silahlar.js?v=303"></script>
-<script src="genis.js?v=303"></script>
-<script src="bosslar.js?v=303"></script>
-<script src="bolgeler.js?v=303"></script>
-<script src="haritalar.js?v=303"></script><script src="haritalar2.js?v=303"></script>
-<script src="pz-art.js?v=303"></script>
-<script src="game.js?v=303"></script>
+<script src="ses.js?v=310"></script>
+<script src="engine.js?v=310"></script>
+<script src="grafik.js?v=310"></script>
+<script src="characters.js?v=310"></script>
+<script src="arazi.js?v=310"></script><script src="world.js?v=310"></script>
+<script src="city.js?v=310"></script>
+<script src="harbour.js?v=310"></script>
+<script src="places.js?v=310"></script>
+<script src="details.js?v=310"></script>
+<script src="flash.js?v=310"></script>
+<script src="district.js?v=310"></script>
+<script src="intro.js?v=310"></script>
+<script src="yetenek.js?v=310"></script><script src="canavar.js?v=310"></script><script src="silahlar.js?v=310"></script>
+<script src="genis.js?v=310"></script>
+<script src="bosslar.js?v=310"></script>
+<script src="bolgeler.js?v=310"></script>
+<script src="haritalar.js?v=310"></script><script src="haritalar2.js?v=310"></script>
+<script src="pz-art.js?v=310"></script>
+<script src="game.js?v=310"></script>
 </body>
 </html>

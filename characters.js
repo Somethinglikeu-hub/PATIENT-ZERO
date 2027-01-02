@@ -84,7 +84,7 @@ function makeCharMaterial() {
       // A thin cool ink edge preserves the silhouette in deep shade.
       float rm=1.-abs(dot(normal,normalize(vViewPosition)));
       float edge=smoothstep(.34,.69,rm)*smoothstep(-.35,.38,normal.y-.6*normal.x);
-      outgoingLight+=(vec3(.115,.171,.20)*edge + .21*diffuseColor.rgb)*(1.-smoothstep(.12,.60,lit)); outgoingLight+=diffuseColor.rgb*smoothstep(.55,.68,rm)*smoothstep(-.1,.35,normal.y-normal.x*.6)*.55*(.25+lit);
+      outgoingLight+=(vec3(.145,.202,.245)*edge + .21*diffuseColor.rgb)*(1.-smoothstep(.12,.60,lit)); outgoingLight+=diffuseColor.rgb*smoothstep(.55,.68,rm)*smoothstep(-.1,.35,normal.y-normal.x*.6)*.55*(.25+lit);
       gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
   };
   charMat = m;
@@ -159,7 +159,7 @@ function makeHero(o = {}) {
     for (const s of [-1, 1]) b.add(taper([[s * .118, .02, .128], [s * .112, .2, .152], [s * .122, .36, .148], [s * .1, .49, .085]], [.012, .015, .02, .02], 12, 6), 'cloth', cD).add(patch(s > 0 ? [[.062, .535], [.15, .5], [.142, .37], [.092, .34]] : [[-.062, .535], [-.092, .34], [-.142, .37], [-.15, .5]], (x, y) => zAt(x, y) + .03, .013), 'cloth', o.lab ? lap : '#4d5a64');
     if (main) for (const s of [-1, 1]) b.rbox(.1, .018, .062, .008, 'cloth', '#56646f', [s * .165, .486, -.012], [0, 0, s * -.42]).sph(.009, 'hard', brass, [s * .135, .507, .0]).add(taper([[s * .2, .44, -.08], [s * .216, .36, -.05], [s * .214, .24, -.02], [s * .188, .1, -.02]], [.004, .006, .006, .004], 10, 4), 'cloth', cD);
     b.add(loft([[.49, .118, .1, 0, -.02], [.55, .112, .1, 0, -.022], [.6, .124, .112, 0, -.03]], { seg: 26, open: true, mod: a => Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < .95 ? .62 : 1 }), 'cloth', o.lab ? lap : '#4d5a64');
-    if (main) { b.add(loft([[.505, .1, .092, 0, .004], [.53, .125, .118, 0, .012], [.565, .128, .122, 0, .014], [.6, .1, .098, 0, .008]], { seg: 24, sub: 4, mod: (a, t) => 1 + .05 * Math.sin(a * 3 + t * 6) + .07 * Math.sin(t * 15 + a * 2) }), 'cloth', (x, y, z) => mixHex('#54140f', '#a03226', .3 + (y - .5) * 7 + Math.sin(y * 150 + x * 30) * .25)); for (const [y, q, R0] of [[.525, .5, .122], [.56, -.35, .126], [.588, .2, .112]]) { const p = []; for (let i = 0; i <= 12; i++) { const a = i / 12 * TAU; p.push([Math.sin(a) * R0, y + Math.sin(a + q * 4) * .018, Math.cos(a) * R0 * .95 + .012]); } b.add(taper(p, [.012, .019, .014, .02, .012], 34, 6), 'cloth', q > 0 ? '#a83a2a' : '#8a2a20'); } b.add(taper([[.02, .44, -.2], [.0, .1, -.19], [-.02, -.12, -.17]], [.03, .032, .02], 8, 6), 'hard', leaD, undefined, undefined, undefined); } }
+    if (main) { b.add(loft([[.505, .1, .092, 0, .004], [.53, .125, .118, 0, .012], [.565, .128, .122, 0, .014], [.6, .1, .098, 0, .008]], { seg: 24, sub: 4, mod: (a, t) => 1 + .05 * Math.sin(a * 3 + t * 6) + .07 * Math.sin(t * 15 + a * 2) }), 'cloth', (x, y, z) => mixHex('#661812', '#d44629', .3 + (y - .5) * 7 + Math.sin(y * 150 + x * 30) * .25)); for (const [y, q, R0] of [[.522, .5, .136], [.56, -.35, .138], [.588, .2, .12]]) { const p = []; for (let i = 0; i <= 12; i++) { const a = i / 12 * TAU; p.push([Math.sin(a) * R0, y + Math.sin(a + q * 4) * .018, Math.cos(a) * R0 * .95 + .012]); } b.add(taper(p, [.012, .019, .014, .02, .012], 34, 6), 'cloth', q > 0 ? '#df4e30' : '#a62c20'); } b.add(taper([[.02, .44, -.2], [.0, .1, -.19], [-.02, -.12, -.17]], [.03, .032, .02], 8, 6), 'hard', leaD, undefined, undefined, undefined); } }
   R.torso.add(b.mesh());
 
   /* head */

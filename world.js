@@ -46,11 +46,12 @@ function pineProto(r, h) {
   const b = new Builder(), f = new Builder(), tr = .17 + h * .014;
   b.cyl(.05, tr, h, 'tbark', '#4a4a47', [0, h / 2, 0], [0, 0, 0], 8);
   for (let i = 0; i < 4; i++) { const a = r() * TAU, y = h * (.14 + r() * .16), l = .5 + r() * .7; b.cyl(.012, .035, l, 'tbark', '#3b3a37', [Math.sin(a) * l / 2, y, Math.cos(a) * l / 2], [Math.PI / 2 - .25, 0, 0].map((v, k) => k === 0 ? v * Math.cos(a) : k === 2 ? -v * Math.sin(a) : v), 5); }
-  const T = 6;
+  // Vary crowns without advancing the map seed or adding draw calls.
+  const T = 6, lean = Math.sin(h * 13.4), width = 1 + .13 * Math.cos(h * 7.3);
   for (let i = 0; i < T; i++) {
     const t = i / (T - 1), y = lerp(h * .4, h * .95, t), R = lerp(h * .19, h * .045, t) * (.9 + r() * .2), H = lerp(h * .26, h * .15, t), g = new THREE.ConeGeometry(R, H, 18, 2, true), P = g.attributes.position;
-    for (let k = 0; k < P.count; k++) { const px = P.getX(k), pz = P.getZ(k), py = P.getY(k), a = Math.atan2(px, pz), low = (H / 2 - py) / H, j = 1 + low * (.34 * Math.sin(a * 9 + i * 2) + .12 * Math.sin(a * 5 + i)); P.setXYZ(k, px * j, py - low * low * .28 * R * (1 + Math.sin(a * 9 + i * 2)), pz * j); }
-    g.computeVertexNormals(); f.add(g, 'tleaf', ['#36543c', '#2f4c37', '#3d5d41'][i % 3], [(r() - .5) * .2, y, (r() - .5) * .2], [0, r() * 6, 0]);
+    for (let k = 0; k < P.count; k++) { const px = P.getX(k), pz = P.getZ(k), py = P.getY(k), a = Math.atan2(px, pz), low = (H / 2 - py) / H, j = 1 + low * (.34 * Math.sin(a * 9 + i * 2) + .12 * Math.sin(a * 5 + i)); P.setXYZ(k, px * j * width * (1 + .16 * Math.sin(3*a + h + i)), py - low * low * R * (.24 + .22 * Math.sin(a * 9 + i * 2) + .14 * Math.cos(a * 3 + h)), pz * j * (1 + .12 * Math.cos(4*a + h))); }
+    g.computeVertexNormals(); f.add(g, 'tleaf', ['#274837','#2b503d','#325740','#385b45','#426548','#507353'][i], [(r() - .5) * .2 + lean*h*.055*t*t, y, (r() - .5) * .2 + .11*Math.cos(h+i)], [0, r() * 6, 0]);
   }
   return { trunk: b.done(), leaf: f.done(), h };
 }
@@ -70,11 +71,18 @@ function groundTexture(r) {
     for (let i = 0; i < 420; i++) { g.fillStyle = r() < .5 ? 'rgba(48,78,40,.16)' : 'rgba(160,170,92,.13)'; g.beginPath(); g.ellipse(r() * S, r() * S, 30 + r() * 120, 20 + r() * 60, r() * 3, 0, TAU); g.fill(); }
     // worn yard round the house and a rutted road, as in the first concept image
     const [hx, hz] = RURAL.house, blot = (x, z, R, c, n = 26) => { g.fillStyle = c; for (let i = 0; i < n; i++) { const a = r() * TAU, d = r() * R; g.beginPath(); g.ellipse(X(x + Math.cos(a) * d * 1.35), X(z + Math.sin(a) * d), (R * .32 + r() * R * .22) * k, (R * .2 + r() * R * .16) * k, 0, 0, TAU); g.fill(); } };
-    blot(hx, hz + 3.5, 5, '#b98f56'); blot(RURAL0.wreck[0], RURAL0.wreck[1], 3.6, 'rgba(0,0,0,0)'); blot(RURAL0.wreck[0], RURAL0.wreck[1], 2.2, 'rgba(0,0,0,0)');
+    blot(hx, hz + 3.5, 5, '#a4875e'); blot(RURAL0.wreck[0], RURAL0.wreck[1], 3.6, 'rgba(0,0,0,0)'); blot(RURAL0.wreck[0], RURAL0.wreck[1], 2.2, 'rgba(0,0,0,0)');
     const path = [[-30, 17], [-20, 15], [-12, 10.5], [-5, 7], [3, 5.2], [10, 3], [15, -1], [18, -7]], main = new THREE.CatmullRomCurve3(path.map(p => new V3(p[0], 0, p[1]))).getSpacedPoints(260), side = new THREE.CatmullRomCurve3([[7, 4.4], [12, 6.6], [18, 8.1], [26, 8.3]].map(p => new V3(p[0], 0, p[1]))).getSpacedPoints(260); let cur = main;
     const line = (off, w, c, wob = 0) => { g.strokeStyle = c; g.lineWidth = w * k; g.beginPath(); cur.forEach((p, i) => { const q = cur[Math.min(i + 1, 260)], o = cur[Math.max(i - 1, 0)], dx = q.x - o.x, dz = q.z - o.z, l = Math.hypot(dx, dz) || 1, j = off + (r() - .5) * wob; const x = X(p.x - dz / l * j), y = X(p.z + dx / l * j); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); };
     cur = side; line(0, 3.0, '#5d5540', .3); line(0, 2.6, '#a08a5e', .25); for (const s of [-.7, .7]) line(s, .55, '#8b7f66', .12); cur = main; line(0, 3.1, '#5d5540', .3); line(0, 2.7, '#a08a5e', .25); for (const s of [-.72, .72]) { line(s, .75, '#6f6450', .12); line(s, .5, '#8b7f66', .12); }
     line(0, .42, '#7d9152', .2);
+    // Scumbled earth around the ruts. Baked once, even on mobile.
+    const dry = rng(7351);
+    for (let i=0; i<560; i++) {
+      const p=main[1+Math.floor(dry()*258)], d=(dry()<.5?-1:1)*(.55+dry()*1.42);
+      g.fillStyle = dry()<.53 ? 'rgba(55,50,37,.105)' : 'rgba(219,193,139,.125)';
+      g.beginPath(); g.ellipse(X(p.x)+d*k*.4,X(p.z)+d*k,3+dry()*19,1+dry()*5,-.36+dry()*.45,0,TAU); g.fill();
+    }
     // Short alternate tread marks in worn stretches of mud. Keep map generation deterministic.
     const wear = rng(1107);
     for(let i=1;i<260;i++){
@@ -90,7 +98,7 @@ function groundTexture(r) {
       }g.restore();
     }
     for (let i = 0; i < 20; i++) { const p = cur[20 + r() * 225 | 0], s = r() < .5 ? -.72 : .72; puddle(g, r, X(p.x), X(p.z) + s * k, 16 + r() * 26, 5 + r() * 5, '104,112,100'); } for (let i = 0; i < 700; i++) { const p = cur[r() * 260 | 0]; g.fillStyle = r() < .5 ? 'rgba(66,56,38,.5)' : 'rgba(206,190,150,.5)'; g.beginPath(); g.arc(X(p.x) + (r() - .5) * 60, X(p.z) + (r() - .5) * 74, .8 + r() * 2, 0, TAU); g.fill(); }
-    for (let i = 0; i < 3400; i++) { const x = r() * S, y = r() * S; g.strokeStyle = `rgba(28,36,20,${.15 + r() * .25})`; g.lineWidth = 1.6 + r(); g.beginPath(); for (let q = -1; q < 2; q++) { g.moveTo(x + q * 4, y); g.lineTo(x + q * 7 + (r() - .5) * 4, y - 7 - r() * 9); } g.stroke(); }
+    for (let i = 0; i < 3400; i++) { const x = r() * S, y = r() * S; g.strokeStyle = `rgba(28,36,20,${ .09 + r() * .18})`; g.lineWidth = 1.15 + r(); const tilt = Math.sin(x*.018 + y*.042)*7; g.beginPath(); for (let q = -1; q < 2; q++) { g.moveTo(x + q * 4, y); g.lineTo(x + q * 7 + tilt + (r() - .5) * 4, y - 5 - r() * 9); } g.stroke(); }
     for (let i = 0; i < 150; i++) { const x = r() * S, y = r() * S; for (let q = 0; q < 1 + r() * 4; q++) { const a = x + (r() - .5) * 26, b = y + (r() - .5) * 18, s = 2 + r() * 4.4; g.fillStyle = 'rgba(30,38,20,.35)'; g.beginPath(); g.ellipse(a + 1.4, b + 1.8, s, s * .72, 0, 0, TAU); g.fill(); g.fillStyle = ['#9c9e8e', '#8b8d80', '#aeae9c'][r() * 3 | 0]; blobPath(g, a, b, s, s * .74, r, 9, .22); g.fill(); g.strokeStyle = 'rgba(28,30,20,.55)'; g.lineWidth = 1; g.stroke(); } } for (let i = 0; i < 260; i++) { const x = r() * S, y = r() * S, c = ['#e9e2c0', '#d9b84a', '#c9d0e0'][r() * 3 | 0]; for (let q = 0; q < 3; q++) { g.fillStyle = c; g.beginPath(); g.arc(x + (r() - .5) * 14, y + (r() - .5) * 10, 1.5 + r(), 0, TAU); g.fill(); } }
   }, false);
 }
@@ -303,7 +311,7 @@ function makeRural() {
     w.hemi.groundColor.set('#bb9762').lerp(_c.set('#49558b'),n);
     w.sun.color.set('#ffe6b3').lerp(_c.set('#ffac60'),Math.max(dusk,gold*.6)).lerp(_c.set('#89baff'),n);
     w.sun.intensity = lerp(.94,.41,n);
-    w.porch.intensity = (.19 + 2.65 * n + .52*dusk)*(1+.025*Math.sin(t*5.6));
+    w.porch.intensity = (.19 + 1.95 * n + .52*dusk)*(1+.025*Math.sin(t*5.6));
     w.fire.color.set(0xff8c39);
     w.fire.intensity = 1 + Math.sin(t * 17) * .2 + Math.sin(t * 7.3) * .25;
     void ft;
